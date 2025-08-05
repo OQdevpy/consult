@@ -10,3 +10,6 @@ psycopg2-binary==2.9.9
 django-redis==5.4.0
 celery==5.4.0
 Pillow==10.3.0
+django-query-counter==0.4.1
+django-debug-toolbar==5.2.0
+drf-yasg==1.21.7
