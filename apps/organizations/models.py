@@ -1,0 +1,16 @@
+from django.db import models
+from apps.common.models import BaseModel, District
+
+# Create your models here.
+class Organization(BaseModel):
+    name = models.CharField(max_length=255)
+    inn = models.CharField(max_length=20, unique=True)
+    address = models.TextField(blank=True, null=True)
+    phone = models.CharField(max_length=20, blank=True, null=True)
+    email = models.EmailField(blank=True, null=True)
+    ktyadr_code = models.CharField(max_length=50, unique=True, blank=True, null=True)
+    organization_type = models.CharField(max_length=50, help_text="LLC, SP, JSC, etc", blank=True, null=True)
+    district = models.ForeignKey(District, on_delete=models.SET_NULL, null=True, blank=True)
+
+    def __str__(self):
+        return self.name

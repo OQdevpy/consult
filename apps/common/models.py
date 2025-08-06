@@ -1,5 +1,7 @@
 from django.db import models
-
+from django.utils.translation import gettext_lazy as _
+from django.contrib.contenttypes.fields import GenericForeignKey
+from django.contrib.contenttypes.models import ContentType
 
 class BaseModel(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
@@ -15,3 +17,53 @@ class BaseModel(models.Model):
 
     def hard_delete(self, *args, **kwargs):
         super().delete(*args, **kwargs)
+
+
+class Region(BaseModel):
+    name = models.CharField(max_length=100, unique=True, verbose_name=_("Viloyatning nomi"))
+    code = models.CharField(max_length=10, unique=True, verbose_name=_("Viloyatning kodi"))
+
+    def __str__(self):
+        return self.name
+
+    class Meta:
+        verbose_name = _("Viloyat")
+        verbose_name_plural = _("Viloyatlar")
+        ordering = ['name']
+        db_table = 'region'
+
+
+class District(BaseModel):
+    name = models.CharField(max_length=100, verbose_name=_("Tumanning nomi"))
+    region = models.ForeignKey(Region, on_delete=models.CASCADE, related_name='districts', verbose_name=_("Viloyat"))
+    code = models.CharField(max_length=10, verbose_name=_("Tumanning kodi"))
+
+
+    def __str__(self):
+        return f"{self.code}"
+
+    class Meta:
+        verbose_name = "Tuman"
+        verbose_name_plural = "Tumanlar"
+        ordering = ['name']
+        unique_together = ('code', 'region')
+        db_table = 'district'
+
+
+class File(BaseModel):
+    filename = models.CharField(max_length=255)
+    original_filename = models.CharField(max_length=255)
+    file_path = models.CharField(max_length=1024)  # yoki FileField ishlatish mumkin
+    file_size = models.IntegerField()
+    mime_type = models.CharField(max_length=100)
+
+    # Generic Foreign Key uchun kerak bo'lgan 2 ta field
+    content_type = models.ForeignKey(ContentType, on_delete=models.CASCADE)
+    object_id = models.PositiveIntegerField()
+    content_object = GenericForeignKey('content_type', 'object_id')  # Bu entity_type + entity_id vazifasini bajaradi
+
+    uploaded_by_user = models.ForeignKey('accounts.User', on_delete=models.CASCADE)
+    uploaded_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return self.original_filename

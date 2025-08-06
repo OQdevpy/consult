@@ -13,3 +13,4 @@ Pillow==10.3.0
 django-query-counter==0.4.1
 django-debug-toolbar==5.2.0
 drf-yasg==1.21.7
+django-ckeditor==6.7.3
