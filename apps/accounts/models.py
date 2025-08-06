@@ -4,24 +4,69 @@ from .manager import AccountManager
 from django.conf import settings
 from django.db import models
 from django.core.validators import RegexValidator
-from apps.common.models import BaseModel
+from apps.common.models import BaseModel, District
 
 phone_regex = RegexValidator(
     regex=r"^\+?[1-9]\d{1,14}$",
     message="Phone number must be entered in the format: '+999999999'. Up to 15 digits allowed.",
 )
 
-AUTH_PROVIDERS = {"facebook": "facebook", "google": "google", "email": "email","apple":"apple"}
+AUTH_PROVIDERS = {"oneid": "oneid", "email": "email", "eri": "eri"}
+
+
+
+class Role(BaseModel):
+    name = models.CharField(max_length=50, unique=True, verbose_name="Название роли")
+
+    is_active = models.BooleanField(default=True, verbose_name="Активна")
+
+    def __str__(self):
+        return self.name
+
+    class Meta:
+        verbose_name = "Роль"
+        verbose_name_plural = "Роли"
+
+class Permission(BaseModel):
+    name = models.CharField(max_length=50, unique=True, verbose_name="Название права")
+    is_active = models.BooleanField(default=True, verbose_name="Активно")
+
+    def __str__(self):
+        return self.name
+
+    class Meta:
+        verbose_name = "Право"
+        verbose_name_plural = "Права"
+
+
+class RolePermission(BaseModel):
+    role = models.ForeignKey(Role, on_delete=models.CASCADE, related_name="permissions", verbose_name="Роль")
+    permission = models.ForeignKey(Permission, on_delete=models.CASCADE, related_name="roles", verbose_name="Право")
+
+    class Meta:
+        unique_together = ("role", "permission")
+        verbose_name = "Роль-Право"
+        verbose_name_plural = "Роли-Права"
+
+    def __str__(self):
+        return f"{self.role.name} - {self.permission.name}"
 
 
 class User(AbstractBaseUser, PermissionsMixin):
     ROLE_CHOICES = (
         ("user", "Пользователь"),
         ("admin", "Администратор"),
+        ("bugalter", "Бухгалтер"),
+        ("monitoring", "Мониторинг"),
+        ("manager", "Менеджер"),
     )
     GENDER = (
         ("male", "Мужской"),
         ("female", "Женский"),
+    )
+    USER_TYPE_CHOICES = (
+        ("individual", "Физическое лицо"),
+        ("legal_entity", "Юридическое лицо"),
     )
     email = models.EmailField(
         verbose_name="email",
@@ -52,16 +97,32 @@ class User(AbstractBaseUser, PermissionsMixin):
     )
     last_login = models.DateTimeField(auto_now=True, verbose_name="Последний вход")
     phone_number = models.CharField(validators=[phone_regex], max_length=16, blank=True)
-    birth_date = models.DateField(blank=True, null=True, verbose_name="Дата рождения")
-    address = models.CharField(
-        max_length=250, blank=True, null=True, verbose_name="Location"
+    phone_number_call = models.CharField(
+        validators=[phone_regex], max_length=16, blank=True, null=True, verbose_name="Телефон"
     )
+    phone_notification = models.CharField(
+        validators=[phone_regex], max_length=16, blank=True, null=True, verbose_name="Телефон для уведомлений"
+    )
+    birth_date = models.DateField(blank=True, null=True, verbose_name="Дата рождения")
     auth_provider = models.CharField(
         max_length=30,
         verbose_name="Провайдер",
         blank=False,
         null=False,
         default=AUTH_PROVIDERS.get("email"),
+    )
+    user_type = models.CharField(
+        max_length=30,
+        choices=USER_TYPE_CHOICES,
+        default="individual",
+        verbose_name="Тип пользователя",
+    )
+    location = models.ForeignKey(
+        District,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        verbose_name="Address",
     )
     is_admin = models.BooleanField(default=False)
     is_staff = models.BooleanField(default=False)
@@ -122,5 +183,5 @@ class Subscribe(BaseModel):
         return self.email
 
     class Meta:
-        verbose_name = "Подписчик"
+        verbose_name = ""
         verbose_name_plural = "Подписчики"
