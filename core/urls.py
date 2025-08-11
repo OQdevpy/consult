@@ -20,7 +20,8 @@ urlpatterns += [
 
 urlpatterns += [
     path('api/accounts/', include('apps.accounts.urls', namespace='accounts')),
-    path('api/organizations/', include('apps.organizations.urls', namespace='organizations')),
+    path('api/organizations/', include('apps.organizations.api.api_urls', namespace='organizations')),
+    path('api/services/', include('apps.services.api.api_urls', namespace='services')),
 ]
 
 
