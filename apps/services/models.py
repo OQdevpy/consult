@@ -27,7 +27,7 @@ class Service(BaseModel):
     description = models.TextField(blank=True, verbose_name="Description")
     category = models.ForeignKey(ServiceCategory, on_delete=models.CASCADE, related_name='services', verbose_name="Category")
     price = models.DecimalField(max_digits=10, decimal_places=2, verbose_name="Price")
-    duration = models.CharField(max_length=100, verbose_name="Duration", )
+    duration = models.CharField(max_length=100, verbose_name="Duration", choices=DURATION_CHOICES, default="now")
     is_active = models.BooleanField(default=True, verbose_name="Is Active")
     is_popular = models.BooleanField(default=False, verbose_name="Is Popular")
 
