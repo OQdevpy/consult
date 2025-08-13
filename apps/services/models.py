@@ -1,6 +1,9 @@
 from django.db import models
 
-from apps.common.models import BaseModel
+from apps.accounts.models import User
+from apps.common.models import BaseModel, Region, District
+from apps.contracts.models import Contract
+
 
 # Create your models here.
 class ServiceCategory(BaseModel):
@@ -94,3 +97,51 @@ class PackageFeature(BaseModel):
 
     def __str__(self):
         return f"{self.package.name}: {self.feature_name}"
+
+
+class ServiceRequests(BaseModel):
+    STATUS_CHOICES = (
+        ("created", "Created"),
+        ("pending", "Pending"),
+        ("completed", "Completed"),
+        ("cancelled", "Cancelled"),
+    )
+    contract = models.ForeignKey(Contract, on_delete=models.CASCADE, related_name='contracts', verbose_name="Contract")
+    service = models.ForeignKey(Service, on_delete=models.CASCADE, related_name='services', verbose_name="Service")
+    status = models.CharField(max_length=10, choices=STATUS_CHOICES, default="created", verbose_name="Status")
+    requested_date = models.DateField(auto_now_add=True, verbose_name="Requested Date")
+    deadline_date = models.DateField(null=True, blank=True, verbose_name="Deadline Date")
+    completed_date = models.DateField(null=True, blank=True, verbose_name="Completed Date")
+    assigned_to_user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='assigned_user', verbose_name="Assigned To")
+    notes = models.TextField(blank=True, verbose_name="Notes")
+
+    class Meta:
+        verbose_name = "Service Requests"
+        verbose_name_plural = "Service Requests"
+
+
+class ServiceDeliverables(BaseModel):
+    service_request = models.ForeignKey(ServiceRequests, on_delete=models.CASCADE, related_name='service_requests', verbose_name="Service Request")
+    file_path = models.CharField(max_length=255, null=True, blank=True, verbose_name="File Path")
+    content_type = models.CharField(max_length=255, null=True, blank=True, verbose_name="Content Type")
+    description = models.CharField(max_length=255, null=True, blank=True, verbose_name="Description")
+    created_by_user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='service_users', verbose_name="Created By")
+
+    class Meta:
+        verbose_name = "Service Deliverables"
+        verbose_name_plural = "Service Deliverables"
+
+
+class ActivityPlans(BaseModel):
+    region = models.ForeignKey(Region, max_length=255, null=True, blank=True, verbose_name="Region")
+    district = models.ForeignKey(District, on_delete=models.CASCADE, related_name='districts', verbose_name="District")
+    year = models.IntegerField(verbose_name="Year")
+    month = models.IntegerField(verbose_name="Month")
+    service = models.ForeignKey(Service, on_delete=models.CASCADE, related_name='services', verbose_name="Service")
+    plan_count = models.IntegerField(default=0, verbose_name="Plan Count")
+    created_by_user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='activity_users', verbose_name="Created By")
+
+    class Meta:
+        verbose_name = "Activity Plan"
+        verbose_name_plural = "Activity Plans"
+
