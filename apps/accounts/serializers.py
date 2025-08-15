@@ -57,16 +57,15 @@ class LoginSerializer(serializers.ModelSerializer):
         model = User
         fields = ("id", "email", "password", "tokens")
 
-    def validate(self, attrs):
-        email = attrs.get("email")
-        password = attrs.get("password")
-        user = authenticate(email=email, password=password)
+    def validate(self, data):
+        email = data.get('email')
+        password = data.get('password')
+        request = self.context.get("request")
+        user = authenticate(request=request, email=email, password=password)
         if not user:
             raise AuthenticationFailed(
                 {"success": False, "message": "Неверный логин или пароль"})
-
-        attrs["user"] = user
-        return attrs
+        return data
 
 
 class EmailVerificationSerializer(serializers.ModelSerializer):

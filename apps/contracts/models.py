@@ -27,6 +27,7 @@ class Contract(BaseModel):
     client_signature_date = models.DateTimeField(null=True, blank=True)
     admin_signature_date = models.DateTimeField(null=True, blank=True)
     notes = models.TextField(null=True, blank=True)
+    is_owner = models.BooleanField(default=False)
 
     class Meta:
         verbose_name = 'Contract'
