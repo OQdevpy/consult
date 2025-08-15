@@ -29,7 +29,7 @@ class UserAdmin(UserAdmin):
                     "role",
                     "gender",
                     "birth_date",
-                    "address",
+                    # "address",
                 )
             },
         ),
@@ -69,3 +69,5 @@ class UserAdmin(UserAdmin):
 
 
 admin.site.register(Subscribe)
+
+
