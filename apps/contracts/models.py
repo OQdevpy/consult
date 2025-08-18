@@ -15,17 +15,17 @@ class Contract(BaseModel):
         ("completed", "Completed"),
         ("cancelled", "Cancelled"),
     )
-    contract_number = models.CharField(max_length=10, unique=True, null=False, blank=False)
+    contract_number = models.CharField(max_length=50, unique=True, null=False, blank=False)
     user = models.ForeignKey(User, on_delete=models.CASCADE)
-    service = models.ForeignKey(Service, on_delete=models.CASCADE)
     package = models.ForeignKey(ServicePackage, on_delete=models.CASCADE)
-    status = models.CharField(max_length=10, choices=STATUS_CHOICES, default="created")
+    status = models.CharField(max_length=50, choices=STATUS_CHOICES, default="created")
     start_date = models.DateTimeField(auto_now_add=True)
     end_date = models.DateTimeField(auto_now=True)
     signed_by_client = models.BooleanField(default=False)
     signed_by_admin = models.BooleanField(default=False)
     client_signature_date = models.DateTimeField(null=True, blank=True)
     admin_signature_date = models.DateTimeField(null=True, blank=True)
+    didox_contract_data = models.JSONField(null=True, blank=True)
     notes = models.TextField(null=True, blank=True)
     is_owner = models.BooleanField(default=False)
 

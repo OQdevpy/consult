@@ -45,3 +45,9 @@ class IsAuthenticated(permissions.BasePermission):
 
         return False
 
+
+class IsAccountant(permissions.BasePermission):
+    def has_permission(self, request, view):
+        if request.user.is_authenticated and request.user.role=='bugalter':
+            return True
+        return False

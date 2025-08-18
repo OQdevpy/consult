@@ -62,7 +62,8 @@ class ServicePackage(BaseModel):
     price = models.DecimalField(max_digits=10, decimal_places=2, verbose_name="Price")
     is_active = models.BooleanField(default=True, verbose_name="Is Active")
     duration_days = models.IntegerField(default=365, verbose_name="Validity (days)")
-    
+    file = models.FileField(upload_to='service_packages/', blank=True, null=True, verbose_name="File")
+
     class Meta:
         verbose_name = "Service Package"
         verbose_name_plural = "Service Packages"

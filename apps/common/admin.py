@@ -1,5 +1,6 @@
 from django.contrib import admin
-from .models import Region, District
+from django.http import HttpResponseRedirect
+from .models import Region, District, SiteSettings
 # Register your models here.
 
 @admin.register(Region)
@@ -12,3 +13,23 @@ class DistrictAdmin(admin.ModelAdmin):
     list_display = ('name', 'region', 'code')
     search_fields = ('name', 'code')
     list_filter = ('region',)
+
+@admin.register(SiteSettings)
+class SiteSettingsAdmin(admin.ModelAdmin):
+    list_display = ('site_name', 'contact_email', 'didox_url')
+    search_fields = ('site_name', 'contact_email')
+    
+    def has_add_permission(self, request):
+        return not SiteSettings.objects.exists()
+    
+    def has_delete_permission(self, request, obj=None):
+        return False
+    
+    def changelist_view(self, request, extra_context=None):
+        # Agar object mavjud bo'lmasa, yaratish
+        if not SiteSettings.objects.exists():
+            SiteSettings.objects.create()
+        
+        # Avtomatik ravishda edit sahifasiga yo'naltirish
+        obj = SiteSettings.objects.first()
+        return HttpResponseRedirect(f'/admin/common/sitesettings/{obj.pk}/change/')
