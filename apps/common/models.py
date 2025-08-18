@@ -3,6 +3,39 @@ from django.utils.translation import gettext_lazy as _
 from django.contrib.contenttypes.fields import GenericForeignKey
 from django.contrib.contenttypes.models import ContentType
 
+class SingletonModel(models.Model):
+    class Meta:
+        abstract = True
+
+    def save(self, *args, **kwargs):
+        self.pk = 1
+        super().save(*args, **kwargs)
+        self.__class__.objects.filter(pk__gt=1).delete()
+
+    @classmethod
+    def load(cls):
+        obj, created = cls.objects.get_or_create(pk=1)
+        return obj
+    
+    def delete(self, *args, **kwargs):
+        pass
+
+
+class SiteSettings(SingletonModel):
+    site_name = models.CharField(max_length=200, default="Mening Saytim")
+    logo = models.ImageField(upload_to="logos/", blank=True, null=True)
+    contact_email = models.EmailField(default="admin@example.com")
+    didox_user_token = models.CharField(max_length=255, blank=True, null=True)
+    didox_partner_token = models.CharField(max_length=255, blank=True, null=True)
+    didox_url = models.URLField(default="https://api.didox.uz/v1/contract")
+    didox_seller_address = models.CharField(max_length=255, blank=True, null=True)
+    didox_client_url = models.URLField(default="https://web.goodsign.uz")
+
+    def __str__(self):
+        return "Sayt sozlamalari"
+
+    
+
 class BaseModel(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -67,3 +100,5 @@ class File(BaseModel):
 
     def __str__(self):
         return self.original_filename
+    
+
