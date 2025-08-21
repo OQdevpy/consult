@@ -14,7 +14,19 @@ class ServiceCategorySerializer(serializers.ModelSerializer):
         ]
 
 
+class ServiceItemSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = ServiceItem
+        fields = [
+            "id", "service",
+            "name_uz", "name_ru", "name_cry",
+            "is_active"
+        ]
+
 class ServiceSerializer(serializers.ModelSerializer):
+    category = ServiceCategorySerializer()
+    items = ServiceItemSerializer(many=True)
+
     class Meta:
         model = Service
         fields = [
@@ -31,14 +43,6 @@ class ServiceSerializer(serializers.ModelSerializer):
         return value
 
 
-class ServiceItemSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = ServiceItem
-        fields = [
-            "id", "service",
-            "name_uz", "name_ru", "name_cry",
-            "is_active"
-        ]
 
 
 class ServicePackageSerializer(serializers.ModelSerializer):
