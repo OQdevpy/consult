@@ -32,6 +32,7 @@ class ServiceSerializer(serializers.ModelSerializer):
         fields = [
             "id",
             "category",
+            "items",
             "name_uz", "name_ru", "name_cry",
             "description_uz", "description_ru", "description_cry",
             "price", "duration", "is_active", "is_popular"
