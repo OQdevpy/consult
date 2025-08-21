@@ -1,5 +1,5 @@
 from django.db import models
-from django.utils.translation import gettext_lazy as _
+from django.utils.translation import gettext_lazy as _, gettext
 from django.contrib.contenttypes.fields import GenericForeignKey
 from django.contrib.contenttypes.models import ContentType
 from ckeditor.fields import RichTextField
@@ -113,3 +113,38 @@ class QuestionAnswer(TranslatableModel, BaseModel):
     def __str__(self):
         return self.safe_translation_getter('question_text', any_language=True) or 'QA'
 
+
+class Setting(SingletonModel):
+    # Soliq
+    tax_spic = models.CharField(
+        verbose_name=_("Soliq SPIC"),
+        default="",
+        max_length=20
+    )
+    tax_service_code = models.CharField(
+        verbose_name=_("Soliq service code"),
+        max_length=100,
+        blank=True,
+        null=True
+    )
+    tax_package_code = models.CharField(
+        verbose_name=_("Soliq package_code"),
+        max_length=255,
+        default=""
+    )
+    tax_nds = models.IntegerField(
+        default=15,
+        verbose_name=_("Soliq NDS")
+    )
+    tax_tin = models.CharField(
+        verbose_name="Soliq INN",
+        default="",
+        max_length=9
+    )
+
+    class Meta:
+        verbose_name = _("Setting")
+        verbose_name_plural = _("Settings")
+
+    def __str__(self):
+        return gettext("Setting")

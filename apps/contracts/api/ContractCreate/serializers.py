@@ -11,7 +11,7 @@ logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 
-from ...models import Contract, Payment
+from ...models import Contract
 from apps.accounts.models import User
 from apps.services.models import Service, ServicePackage
 from ...utils import  create_didox_client, DidoxAPIError
@@ -138,25 +138,3 @@ class ContractDetailSerializer(serializers.ModelSerializer):
     class Meta:
         model = Contract
         fields = '__all__'
-
-
-
-
-class PaymentCreateSerializer(serializers.ModelSerializer):
-    """To'lov yaratish uchun serializer"""
-    
-    class Meta:
-        model = Payment
-        fields = ['contract', 'amount', 'transaction_id', 'payment_details']
-        
-    def validate_contract(self, value):
-        """Contract holatini tekshirish"""
-        if value.status == 'cancelled':
-            raise serializers.ValidationError("Bekor qilingan shartnoma uchun to'lov qilish mumkin emas")
-        return value
-        
-    def validate_amount(self, value):
-        """To'lov miqdorini tekshirish"""
-        if value <= 0:
-            raise serializers.ValidationError("To'lov miqdori 0 dan katta bo'lishi kerak")
-        return value

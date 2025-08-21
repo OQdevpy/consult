@@ -32,19 +32,3 @@ class Contract(BaseModel):
     class Meta:
         verbose_name = 'Contract'
         verbose_name_plural = 'Contracts'
-
-
-class Payment(BaseModel):
-    STATUS_CHOICES = (
-        ("created", "Created"),
-        ("pending", "Pending"),
-        ("completed", "Completed"),
-        ("failed", "Failed"),
-        ("refunded", "Refunded"),
-    )
-    contract = models.ForeignKey(Contract, on_delete=models.CASCADE)
-    amount = models.DecimalField(decimal_places=2, max_digits=10)
-    payment_date = models.DateTimeField(auto_now_add=True)
-    transaction_id = models.CharField(max_length=100, null=False, blank=False)
-    status = models.CharField(max_length=10, choices=STATUS_CHOICES, default="created")
-    payment_details = models.JSONField(null=True, blank=True)

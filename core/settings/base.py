@@ -46,6 +46,7 @@ THIRD_PARTY_APPS = [
     'query_counter',
     'ckeditor',
     'ckeditor_uploader',
+    'parler',
 ]
 
 LOCAL_APPS = [
@@ -56,6 +57,7 @@ LOCAL_APPS = [
     'apps.notifications',
     'apps.services',
     'apps.organizations',
+    'apps.payment',
 ]
 
 INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
@@ -140,6 +142,24 @@ AUTH_PASSWORD_VALIDATORS = [
         'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator',
     },
 ]
+
+LANGUAGES = (
+    ('uz', 'Uzbek'),
+    ('ru', 'Russian'),
+    ('uz-Cyrl', 'Uzbek (Cyrillic)'),
+)
+
+PARLER_LANGUAGES = {
+    None: (
+        {'code': 'uz'},
+        {'code': 'ru'},
+        {'code': 'uz-Cyrl'},
+    ),
+    'default': {
+        'fallbacks': ['uz'],
+        'hide_untranslated': False,
+    }
+}
 
 # Internationalization
 LANGUAGE_CODE = 'uz-uz'
@@ -280,6 +300,18 @@ CACHES = {
     'default': {
         'BACKEND': 'django.core.cache.backends.locmem.LocMemCache',
     }
+}
+
+
+PROVIDERS = {
+    'click': {
+        'url':config("CLICK_URL"),
+        'merchant_id': config("MERCHANT_ID"),
+        'merchant_service_id':config("MERCHANT_SERVICE_ID"),
+        'merchant_user_id': config("MERCHANT_USER_ID"),
+        'secret_key': config("CLICK_SECRET_KEY"),
+    },
+    'return_url': config("RETURN_URL"),
 }
 
 # Logging Configuration
