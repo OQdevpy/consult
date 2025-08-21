@@ -1,9 +1,12 @@
 import requests
-
-from django.shortcuts import render
 from rest_framework.views import APIView
+from rest_framework.generics import ListAPIView
 from rest_framework.response import Response
 from rest_framework import status
+
+from apps.common.models import QuestionAnswer
+from apps.common.serializers import QuestionAnswerSerializer
+
 
 # Parol orqali token olish
 class GoodsignPasswordAuthView(APIView):
@@ -106,4 +109,8 @@ class GoodsignCompanyLoginView(APIView):
 				'success': False,
 				'message': str(e)
 			}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
-    
+
+
+class QuestionAnswerAPIView(ListAPIView):
+    queryset = QuestionAnswer.objects.all()
+    serializer_class = QuestionAnswerSerializer
