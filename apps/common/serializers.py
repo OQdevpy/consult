@@ -1,11 +1,12 @@
-from parler_rest.serializers import TranslatableModelSerializer, TranslatedFieldsField
+from rest_framework import serializers
+
 from apps.common.models import QuestionAnswer
 
 
-class QuestionAnswerSerializer(TranslatableModelSerializer):
-    translations = TranslatedFieldsField(shared_model=QuestionAnswer)
 
+class QuestionAnswerSerializer(serializers.ModelSerializer):
     class Meta:
         model = QuestionAnswer
-        fields = ['id', 'translations']
+        fields = ['id', 'question_uz', 'question_ru', 'question_cry', 'answer_uz', 'answer_ru', 'answer_cry']
+
 
