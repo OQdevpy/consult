@@ -3,12 +3,56 @@ from decimal import Decimal
 import random
 from apps.services.models import ServiceCategory, Service, ServiceItem
 
+
+# Misol uchun Qishloq xo'jalik korxonalari
+ServiceCategory.objects.create(
+    name_uz="Qishloq xo‘jalik korxonalari",
+    name_ru="Сельскохозяйственные предприятия",
+    name_cry="Қишлоқ хўжалик корхоналари"
+)
+
+# Sanoat korxonalari
+ServiceCategory.objects.create(
+    name_uz="Sanoat korxonalari",
+    name_ru="Промышленные предприятия",
+    name_cry="Саноат корхоналари"
+)
+
+# Savdo korxonalari
+ServiceCategory.objects.create(
+    name_uz="Savdo korxonalari",
+    name_ru="Торговые предприятия",
+    name_cry="Савдо корхоналари"
+)
+
+# Xizmat ko'rsatuvchi korxonalar
+ServiceCategory.objects.create(
+    name_uz="Xizmat ko‘rsatuvchi korxonalar",
+    name_ru="Предприятия сферы услуг",
+    name_cry="Хизмат кўрсатувчи корхоналар"
+)
+
+# Qurilish korxonalari
+ServiceCategory.objects.create(
+    name_uz="Qurilish korxonalari",
+    name_ru="Строительные предприятия",
+    name_cry="Қурилиш корхоналари"
+)
+
+# Nodavlat va notijorat korxonalari, boshqalar
+ServiceCategory.objects.create(
+    name_uz="Nodavlat va notijorat korxonalari, boshqalar",
+    name_ru="Негосударственные и некоммерческие предприятия, другие",
+    name_cry="Нодавлат ва нотижорат корхоналари, бошқалар"
+)
+
+
 # JSON ma'lumotlarini yaratish
 json_data = '''
 {
   "categories": [
     {
-      "id": 14,
+      "id": 6,
       "name_uz": "Nodavlat va notijorat korxonalari, boshqalar",
       "name_ru": "Негосударственные и некоммерческие предприятия, прочее",
       "name_cry": "Нодавлат ва нотижорат корхоналари, бошқалар",
@@ -96,7 +140,7 @@ json_data = '''
       ]
     },
     {
-      "id": 9,
+      "id": 1,
       "name_uz": "Qishloq xo‘jalik korxonalari",
       "name_ru": "Сельскохозяйственные предприятия",
       "name_cry": "Қишлоқ хўжалик корхоналари",
@@ -184,7 +228,7 @@ json_data = '''
       ]
     },
     {
-      "id": 13,
+      "id": 5,
       "name_uz": "Qurilish korxonalari",
       "name_ru": "Строительные предприятия",
       "name_cry": "Қурилиш корхоналари",
@@ -272,7 +316,7 @@ json_data = '''
       ]
     },
     {
-      "id": 10,
+      "id": 2,
       "name_uz": "Sanoat korxonalari",
       "name_ru": "Промышленные предприятия",
       "name_cry": "Саноат корхоналари",
@@ -360,7 +404,7 @@ json_data = '''
       ]
     },
     {
-      "id": 11,
+      "id": 3,
       "name_uz": "Savdo korxonalari",
       "name_ru": "Торговые предприятия",
       "name_cry": "Савдо корхоналари",
@@ -448,7 +492,7 @@ json_data = '''
       ]
     },
     {
-      "id": 12,
+      "id": 4,
       "name_uz": "Xizmat ko‘rsatuvchi korxonalar",
       "name_ru": "Предприятия сферы услуг",
       "name_cry": "Хизмат кўрсатувчи корхоналар",
@@ -601,3 +645,157 @@ print(f"\nImport yakunlandi!")
 print(f"Jami yaratilgan serviceler: {Service.objects.count()}")
 print(f"Jami service items: {ServiceItem.objects.count()}")
 print(f"Mashhur serviceler: {Service.objects.filter(is_popular=True).count()}")
+
+
+
+
+
+
+
+
+import json
+from apps.common.models import QuestionAnswer
+
+# JSON ma'lumotlarini yuklash
+json_data = '''
+{
+  "question_answers": [
+    {
+      "question_uz": "Konsalting xizmatlari qanday tarzda ko'rsatiladi?",
+      "question_ru": "Как предоставляются консалтинговые услуги?",
+      "question_cry": "Консалтинг хизматлари қандай тарзда кўрсатилади?",
+      "answer_uz": "<p>Konsalting xizmatlari turli usullarda ko'rsatiladi:</p><ul><li><strong>Telefon orqali maslahat</strong> - statistik hisobotlar to'ldirish bo'yicha</li><li><strong>Zoom orqali seminar va treninglar</strong> - guruhlarga mo'ljallangan</li><li><strong>Elektron pochta orqali</strong> - hisobotlar va ma'lumotlar yuborish</li><li><strong>SMS va ovozli qo'ng'iroqlar</strong> - eslatmalar uchun</li><li><strong>Shaxsiy tashrif</strong> - zarurat bo'lganda mutaxassislar tashrifi</li></ul><p>Barcha xizmatlar professional darajada va belgilangan muddatlarda amalga oshiriladi.</p>",
+      "answer_ru": "<p>Консалтинговые услуги предоставляются различными способами:</p><ul><li><strong>Консультации по телефону</strong> - по заполнению статистических отчетов</li><li><strong>Семинары и тренинги через Zoom</strong> - для групп</li><li><strong>По электронной почте</strong> - отправка отчетов и информации</li><li><strong>SMS и голосовые звонки</strong> - для напоминаний</li><li><strong>Личные визиты</strong> - визиты специалистов при необходимости</li></ul><p>Все услуги выполняются на профессиональном уровне и в установленные сроки.</p>",
+      "answer_cry": "<p>Консалтинг хизматлари турли усулларда кўрсатилади:</p><ul><li><strong>Телефон орқали маслаҳат</strong> - статистик ҳисоботлар тўлдириш бўйича</li><li><strong>Zoom орқали семинар ва тренинглар</strong> - гуруҳларга мўлжалланган</li><li><strong>Электрон почта орқали</strong> - ҳисоботлар ва маълумотлар юбориш</li><li><strong>SMS ва овозли қўнғироқлар</strong> - эслатмалар учун</li><li><strong>Шахсий ташриф</strong> - зарурат бўлганда мутахассислар ташрифи</li></ul><p>Барча хизматлар профессионал даражада ва белгиланган муддатларда амалга оширилади.</p>"
+    },
+    {
+      "question_uz": "Xizmat narxlari qanday belgilanadi?",
+      "question_ru": "Как определяются цены на услуги?",
+      "question_cry": "Хизмат нарҳлари қандай белгиланади?",
+      "answer_uz": "<p>Xizmat narxlari BXM (Bazaviy Xisobot Miqdori) asosida belgilanadi:</p><ul><li><strong>1 BXM = 375,000 so'm</strong></li><li><strong>1-tarif:</strong> 1 BXM - oddiy xizmatlar uchun</li><li><strong>2-tarif:</strong> 3-20 BXM - o'rta murakkablikdagi tahlillar</li><li><strong>3-tarif:</strong> 15-35 BXM - keng qamrovli tadqiqotlar</li><li><strong>4-tarif:</strong> 20-40 BXM - to'liq konsalting paketlari</li></ul><p>Narxlar korxona hajmi va faoliyat sohasiga qarab farqlanadi. Yirik korxonalar uchun yuqori tariflar qo'llaniladi.</p>",
+      "answer_ru": "<p>Цены на услуги определяются на основе БОО (Базовый Объем Отчета):</p><ul><li><strong>1 БОО = 375,000 сум</strong></li><li><strong>1-тариф:</strong> 1 БОО - для простых услуг</li><li><strong>2-тариф:</strong> 3-20 БОО - для анализов средней сложности</li><li><strong>3-тариф:</strong> 15-35 БОО - для комплексных исследований</li><li><strong>4-тариф:</strong> 20-40 БОО - для полных консалтинговых пакетов</li></ul><p>Цены различаются в зависимости от размера предприятия и сферы деятельности. Для крупных предприятий применяются более высокие тарифы.</p>",
+      "answer_cry": "<p>Хизмат нарҳлари БХМ (Базавий Ҳисобот Миқдори) асосида белгиланади:</p><ul><li><strong>1 БХМ = 375,000 сўм</strong></li><li><strong>1-тариф:</strong> 1 БХМ - оддий хизматлар учун</li><li><strong>2-тариф:</strong> 3-20 БХМ - ўрта мураккаблигидаги таҳлиллар</li><li><strong>3-тариф:</strong> 15-35 БХМ - кенг қамровли тадқиқотлар</li><li><strong>4-тариф:</strong> 20-40 БХМ - тўлиқ консалтинг пакетлари</li></ul><p>Нарҳлар корхона ҳажми ва фаолият соҳасига қараб фарқланади. Йирик корхоналар учун юқори тарифлар қўлланилади.</p>"
+    },
+    {
+      "question_uz": "Shartnomalarda qanday to'lov tartibi mavjud?",
+      "question_ru": "Какой порядок оплаты предусмотрен в договорах?",
+      "question_cry": "Шартномаларда қандай тўлов тартиби мавжуд?",
+      "answer_uz": "<p>Shartnomalarda ikki bosqichli to'lov tizimi qo'llaniladi:</p><ol><li><strong>Oldindan to'lov (Avans):</strong><ul><li>Shartnooma imzolangandan keyin 3 bank ish kuni ichida</li><li>Umumiy summaning 30% miqdorida</li></ul></li><li><strong>Asosiy to'lov:</strong><ul><li>Ish bajarilgandan keyin 5 bank ish kuni ichida</li><li>Qolgan 70% miqdorida</li><li>Dalollamona va hisob-faktura asosida</li></ul></li></ol><p>To'lovlar Click, Payme, bank o'tkazmasi orqali amalga oshiriladi. 1C buxgalteriya tizimi bilan integratsiya mavjud.</p>",
+      "answer_ru": "<p>В договорах применяется двухэтапная система оплаты:</p><ol><li><strong>Предварительная оплата (Аванс):</strong><ul><li>В течение 3 банковских дней после подписания договора</li><li>В размере 30% от общей суммы</li></ul></li><li><strong>Основная оплата:</strong><ul><li>В течение 5 банковских дней после выполнения работы</li><li>В размере оставшихся 70%</li><li>На основании акта и счета-фактуры</li></ul></li></ol><p>Платежи осуществляются через Click, Payme, банковский перевод. Имеется интеграция с системой бухгалтерии 1С.</p>",
+      "answer_cry": "<p>Шартномаларда икки босқичли тўлов тизими қўлланилади:</p><ol><li><strong>Олдиндан тўлов (Аванс):</strong><ul><li>Шартнома имзолангандан кейин 3 банк иш кuni ичида</li><li>Умумий сумманинг 30% миқдорида</li></ul></li><li><strong>Асосий тўлов:</strong><ul><li>Иш бажарилгандан кейин 5 банк иш кuni ичида</li><li>Қолган 70% миқдорида</li><li>Далолнома ва ҳисоб-фактура асосида</li></ul></li></ol><p>Тўловлар Click, Payme, банк ўтказмаси орқали амалга оширилади. 1C бухгалтерия тизими билан интеграция мавжуд.</p>"
+    },
+    {
+      "question_uz": "KTYADR ma'lumotlari qanday tarzda taqdim etiladi?",
+      "question_ru": "Как предоставляются данные ГРРПО?",
+      "question_cry": "КТЯДР маълумотлари қандай тарзда тақдим етилади?",
+      "answer_uz": "<p>KTYADR ma'lumotlari keng qamrovli va tizimli tarzda taqdim etiladi:</p><ul><li><strong>16 xil ma'lumot turi:</strong> nomi, STIR, faoliyat turi, manzil, telefon, email va boshqalar</li><li><strong>Filtrlanagan ro'yxatlar:</strong> OKED, hudud, faoliyat bo'yicha</li><li><strong>Turli formatlar:</strong> Excel, PDF, XML</li><li><strong>Hajm bo'yicha paketlar:</strong><ul><li>10 ta korxona tug'risida - 1-tarif</li><li>100 ta korxona - 2-tarif</li><li>1000 ta korxona - 3-tarif</li><li>10000 ta korxona - 4-tarif</li></ul></li></ul><p>Barcha ma'lumotlar rasmiy manba va yangilangan holatda taqdim etiladi.</p>",
+      "answer_ru": "<p>Данные ГРРПО предоставляются в комплексном и систематизированном виде:</p><ul><li><strong>16 видов информации:</strong> название, НДС, вид деятельности, адрес, телефон, email и другие</li><li><strong>Фильтрованные списки:</strong> по ОКЭД, регионам, деятельности</li><li><strong>Различные форматы:</strong> Excel, PDF, XML</li><li><strong>Пакеты по объему:</strong><ul><li>О 10 предприятиях - 1-тариф</li><li>100 предприятий - 2-тариф</li><li>1000 предприятий - 3-тариф</li><li>10000 предприятий - 4-тариф</li></ul></li></ul><p>Вся информация предоставляется из официального источника в актуальном состоянии.</p>",
+      "answer_cry": "<p>КТЯДР маълумотлари кенг қамровли ва тизимли тарзда тақдим етилади:</p><ul><li><strong>16 хил маълумот тури:</strong> номи, СТИР, фаолият тури, манзил, телефон, email ва бошқалар</li><li><strong>Фильтрланган рўйхатлар:</strong> ОКЭД, ҳудуд, фаолият бўйича</li><li><strong>Турли форматлар:</strong> Excel, PDF, XML</li><li><strong>Ҳажм бўйича пакетлар:</strong><ul><li>10 та корхона тўғрисида - 1-тариф</li><li>100 та корхона - 2-тариф</li><li>1000 та корхона - 3-тариф</li><li>10000 та корхона - 4-тариф</li></ul></li></ul><p>Барча маълумотлар расмий манба ва янгиланган ҳолатда тақдим етилади.</p>"
+    },
+    {
+      "question_uz": "Statistik hisobotlar muddatlari haqida qanday eslatmalar yuboriladi?",
+      "question_ru": "Какие напоминания отправляются о сроках статистических отчетов?",
+      "question_cry": "Статистик ҳисоботлар муддатлари ҳақида қандай эслатмалар юборилади?",
+      "answer_uz": "<p>Hisobotlar muddatlari haqida uch xil eslatma yuboriladi:</p><ol><li><strong>Email eslatma:</strong><ul><li>Elektron pochta manziliga xat yuborish</li><li>1-5 ta email manziliga yuborish imkoniyati</li><li>Hisobotning to'liq ma'lumotlari kiritilgan</li></ul></li><li><strong>SMS eslatma:</strong><ul><li>Mobil telefon raqamiga qisqa matn</li><li>1-5 ta raqamga yuborish</li><li>Hisobotning nomi va muddati ko'rsatilgan</li></ul></li><li><strong>Ovozli qo'ng'iroq:</strong><ul><li>Avtomatik ovozli xabar</li><li>Aniq muddatlar va hisobotlar haqida</li></ul></li></ol><p>Barcha eslatmalar hisobot muddatiga 3 kun qolganda yuboriladi.</p>",
+      "answer_ru": "<p>О сроках отчетов отправляются три вида напоминаний:</p><ol><li><strong>Email напоминание:</strong><ul><li>Отправка письма на электронную почту</li><li>Возможность отправки на 1-5 адресов</li><li>Включена полная информация об отчете</li></ul></li><li><strong>SMS напоминание:</strong><ul><li>Короткое сообщение на мобильный телефон</li><li>Отправка на 1-5 номеров</li><li>Указаны название отчета и срок</li></ul></li><li><strong>Голосовой звонок:</strong><ul><li>Автоматическое голосовое сообщение</li><li>О конкретных сроках и отчетах</li></ul></li></ol><p>Все напоминания отправляются за 3 дня до срока сдачи отчета.</p>",
+      "answer_cry": "<p>Ҳисоботлар муддатлари ҳақида уч хил эслатма юборилади:</p><ol><li><strong>Email эслатма:</strong><ul><li>Электрон почта манзилига хат юбориш</li><li>1-5 та email манзилига юбориш имконияти</li><li>Ҳисоботнинг тўлиқ маълумотлари киритилган</li></ul></li><li><strong>SMS эслатма:</strong><ul><li>Мобил телефон рақамига қисқа матн</li><li>1-5 та рақамга юбориш</li><li>Ҳисоботнинг номи ва муддати кўрсатилган</li></ul></li><li><strong>Овозли қўнғироқ:</strong><ul><li>Автоматик овозли хабар</li><li>Аниқ муддатлар ва ҳисоботлар ҳақида</li></ul></li></ol><p>Барча эслатмалар ҳисобот муддатига 3 кун қолганда юборилади.</p>"
+    },
+    {
+      "question_uz": "Elektron imzo (ERI) bilan ishlash tartibi qanday?",
+      "question_ru": "Какой порядок работы с электронной подписью (ЭЦП)?",
+      "question_cry": "Электрон имзо (ЭРИ) билан ишлаш тартиби қандай?",
+      "answer_uz": "<p>Elektron raqamli imzo bilan ishlar quyidagi tartibda amalga oshiriladi:</p><ol><li><strong>Shartnomalarda:</strong><ul><li>PKCS#7 yoki PAdES formatida imzolash</li><li>Yuridik kuchga ega hujjatlar yaratish</li><li>DIDOX tizimi orqali yuborish</li></ul></li><li><strong>Talablar:</strong><ul><li>SSL sertifikat bilan himoyalangan</li><li>Taymshtamp qo'shilgan</li><li>Barcha harakatlar loglanadi</li></ul></li><li><strong>Qo'llab-quvvatlanuvchi provayderlar:</strong><ul><li>UZINFOCOM</li><li>Boshqa litsenziyalangan provayderlar</li></ul></li></ol><p>ERI orqali imzolangan hujjatlar avtomatik DIDOX tizimiga yuboriladi.</p>",
+      "answer_ru": "<p>Работа с электронной цифровой подписью осуществляется в следующем порядке:</p><ol><li><strong>В договорах:</strong><ul><li>Подписание в формате PKCS#7 или PAdES</li><li>Создание юридически значимых документов</li><li>Отправка через систему DIDOX</li></ul></li><li><strong>Требования:</strong><ul><li>Защищено SSL сертификатом</li><li>Добавлена временная метка</li><li>Все действия логируются</li></ul></li><li><strong>Поддерживаемые провайдеры:</strong><ul><li>UZINFOCOM</li><li>Другие лицензированные провайдеры</li></ul></li></ol><p>Документы, подписанные ЭЦП, автоматически отправляются в систему DIDOX.</p>",
+      "answer_cry": "<p>Электрон рақамли имзо билан ишлар қуйидаги тартибда амалга оширилади:</p><ol><li><strong>Шартномаларда:</strong><ul><li>PKCS#7 ёки PAdES форматида имзолаш</li><li>Юридик кучга эга ҳужжатлар яратиш</li><li>DIDOX тизими орқали юбориш</li></ul></li><li><strong>Талаблар:</strong><ul><li>SSL сертификат билан ҳимояланган</li><li>Таймштамп қўшилган</li><li>Барча ҳаракатлар логланади</li></ul></li><li><strong>Қўллаб-қувватланувчи провайдерлар:</strong><ul><li>UZINFOCOM</li><li>Бошқа лицензияланган провайдерлар</li></ul></li></ol><p>ЭРИ орқали имзоланган ҳужжатлар автоматик DIDOX тизимига юборилади.</p>"
+    },
+    {
+      "question_uz": "Monitoring va nazoratsiz qanday amalga oshiriladi?",
+      "question_ru": "Как осуществляется мониторинг и контроль?",
+      "question_cry": "Мониторинг ва назорат қандай амалга оширилади?",
+      "answer_uz": "<p>Monitoring va nazoratsiz 'StatConsult' korporativ tizimi orqali amalga oshiriladi:</p><ul><li><strong>Real vaqt monitoring:</strong><ul><li>Shartnomanar soni va holati</li><li>Reja-fakt tahlili</li><li>Ijro holati kuzatuvi</li></ul></li><li><strong>Hududiy kesim:</strong><ul><li>Viloyat va tumanlar bo'yicha</li><li>Grafik va diagrammalar</li><li>Vizualizatsiya ko'rinishida</li></ul></li><li><strong>Dashboard imkoniyatlari:</strong><ul><li>Excel/PDF export</li><li>Avtomatik hisobotlar</li><li>Ogohlantirishlar tizimi</li></ul></li></ul><p>Barcha ma'lumotlar real vaqt rejimida yangilanadi va nazoratchilarga avtomatik yuboriladi.</p>",
+      "answer_ru": "<p>Мониторинг и контроль осуществляется через корпоративную систему 'StatConsult':</p><ul><li><strong>Мониторинг в реальном времени:</strong><ul><li>Количество и статус договоров</li><li>План-факт анализ</li><li>Отслеживание хода выполнения</li></ul></li><li><strong>Региональный разрез:</strong><ul><li>По областям и районам</li><li>Графики и диаграммы</li><li>В виде визуализации</li></ul></li><li><strong>Возможности Dashboard:</strong><ul><li>Export в Excel/PDF</li><li>Автоматические отчеты</li><li>Система оповещений</li></ul></li></ul><p>Вся информация обновляется в режиме реального времени и автоматически отправляется контролерам.</p>",
+      "answer_cry": "<p>Мониторинг ва назорат 'StatConsult' корпоратив тизими орқали амалга оширилади:</p><ul><li><strong>Реал вақт мониторинг:</strong><ul><li>Шартномалар сони ва ҳолати</li><li>Режа-факт таҳлили</li><li>Ижро ҳолати кузатуви</li></ul></li><li><strong>Ҳудудий кесим:</strong><ul><li>Вилоят ва туманлар бўйича</li><li>График ва диаграммалар</li><li>Визуализация кўринишида</li></ul></li><li><strong>Dashboard имкониятлари:</strong><ul><li>Excel/PDF export</li><li>Автоматик ҳисоботлар</li><li>Огоҳлантиришлар тизими</li></ul></li></ul><p>Барча маълумотлар реал вақт режимида янгиланади ва назоратчиларга автоматик юборилади.</p>"
+    },
+    {
+      "question_uz": "Xizmat ko'rsatish muddatlari qanday belgilanadi?",
+      "question_ru": "Как определяются сроки предоставления услуг?",
+      "question_cry": "Хизмат кўрсатиш муддатлари қандай белгиланади?",
+      "answer_uz": "<p>Xizmat ko'rsatish muddatlari xizmat turiga qarab belgilanadi:</p><ul><li><strong>'Hoziroq' (now):</strong><ul><li>SMS/Email eslatmalari</li><li>Oddiy ma'lumotlar taqdimi</li><li>KTYADR dan qidirish</li></ul></li><li><strong>'1 kun ichida' (to_1_day):</strong><ul><li>Statistik ma'lumotlar taqdimi</li><li>Oddiy ro'yxatlar tayyorlash</li><li>Narx monitoring ma'lumotlari</li></ul></li><li><strong>'1-2 kun ichida' (to_1_2_day):</strong><ul><li>Tahliliy hisobotlar</li><li>Eksport-import tahlillari</li><li>Kengaytirilgan statistika</li></ul></li><li><strong>'1 hafta ichida' (to_week):</strong><ul><li>Chuqur tadqiqotlar</li><li>Keng qamrovli tahlillar</li><li>Maslahat paketlari</li></ul></li></ul>",
+      "answer_ru": "<p>Сроки предоставления услуг определяются в зависимости от типа услуги:</p><ul><li><strong>'Немедленно' (now):</strong><ul><li>SMS/Email напоминания</li><li>Предоставление простых данных</li><li>Поиск в ГРРПО</li></ul></li><li><strong>'В течение 1 дня' (to_1_day):</strong><ul><li>Предоставление статистических данных</li><li>Подготовка простых списков</li><li>Данные мониторинга цен</li></ul></li><li><strong>'В течение 1-2 дней' (to_1_2_day):</strong><ul><li>Аналитические отчеты</li><li>Анализ экспорта-импорта</li><li>Расширенная статистика</li></ul></li><li><strong>'В течение недели' (to_week):</strong><ul><li>Глубокие исследования</li><li>Комплексные анализы</li><li>Консультационные пакеты</li></ul></li></ul>",
+      "answer_cry": "<p>Хизмат кўрсатиш муддатлари хизмат турига қараб белгиланади:</p><ul><li><strong>'Ҳозироқ' (now):</strong><ul><li>SMS/Email эслатмалари</li><li>Оддий маълумотлар тақдими</li><li>КТЯДР дан қидириш</li></ul></li><li><strong>'1 кун ичида' (to_1_day):</strong><ul><li>Статистик маълумотлар тақдими</li><li>Оддий рўйхатлар тайёрлаш</li><li>Нарҳ мониторинг маълумотлари</li></ul></li><li><strong>'1-2 кун ичида' (to_1_2_day):</strong><ul><li>Таҳлилий ҳисоботлар</li><li>Экспорт-импорт таҳлиллари</li><li>Кенгайтирилган статистика</li></ul></li><li><strong>'1 ҳафта ичида' (to_week):</strong><ul><li>Чуқур тадқиқотлар</li><li>Кенг қамровли таҳлиллар</li><li>Маслаҳат пакетлари</li></ul></li></ul>"
+    },
+    {
+      "question_uz": "Konsalting tushumi qanday taqsimlanadi?",
+      "question_ru": "Как распределяются доходы от консалтинга?",
+      "question_cry": "Консалтинг тушуми қандай тақсимланади?",
+      "answer_uz": "<p>Konsalting xizmatlaridan tushgan mablag'lar quyidagicha taqsimlanadi:</p><ul><li><strong>QQS soligi:</strong> 12%</li><li><strong>Xizmat ko'rsatuvchi bo'limni ragbatlantirish:</strong> 30% (kasaba uyushma badali va daromad soligi qo'shilgan holda)</li><li><strong>Boshqarmaning boshqa bo'limlarini ragbatlantirish:</strong> 30%</li><li><strong>Milliy statistika qo'mitasiga:</strong> 10% (raqamli texnologiyalar uchun)</li><li><strong>Ijtimoiy solik:</strong> 15%</li><li><strong>Taqsimlanmagan:</strong> 3%</li></ul><p>Daromaddan barcha soliqlar chegirib olingandan keyin qolgan summa foyda solig'i bilan soliqlanadi (15%).</p>",
+      "answer_ru": "<p>Средства от консалтинговых услуг распределяются следующим образом:</p><ul><li><strong>НДС:</strong> 12%</li><li><strong>Поощрение подразделения, оказывающего услуги:</strong> 30% (с добавлением взноса профсоюза и подоходного налога)</li><li><strong>Поощрение других подразделений управления:</strong> 30%</li><li><strong>Национальному комитету статистики:</strong> 10% (для цифровых технологий)</li><li><strong>Социальный налог:</strong> 15%</li><li><strong>Нераспределенные:</strong> 3%</li></ul><p>После вычета всех налогов из дохода, оставшаяся сумма облагается налогом на прибыль (15%).</p>",
+      "answer_cry": "<p>Консалтинг хизматларидан тушган маблағлар қуйидагича тақсимланади:</p><ul><li><strong>ҚҚС солиғи:</strong> 12%</li><li><strong>Хизмат кўрсатувчи бўлимни рағбатлантириш:</strong> 30% (касаба уюшма бадали ва даромад солиғи қўшилган ҳолда)</li><li><strong>Бошқарманинг бошқа бўлимларини рағбатлантириш:</strong> 30%</li><li><strong>Миллий статистика қўмитасига:</strong> 10% (рақамли технологиялар учун)</li><li><strong>Ижтимоий солиқ:</strong> 15%</li><li><strong>Тақсимланмаган:</strong> 3%</li></ul><p>Даромаддан барча солиқлар чегириб олингандан кейин қолган сумма фойда солиғи билан солиқланади (15%).</p>"
+    },
+    {
+      "question_uz": "Xalqaro integratsiya qanday tashkil etiladi?",
+      "question_ru": "Как организована международная интеграция?",
+      "question_cry": "Халқаро интеграция қандай ташкил етилади?",
+      "answer_uz": "<p>Tashqi tizimlar bilan integratsiya quyidagi yo'nalishlar bo'yicha tashkil etiladi:</p><ul><li><strong>DIDOX tizimi:</strong><ul><li>Elektron hujjatlar yuborish va qabul qilish</li><li>PDF va XML formatda tayyorlash</li><li>Hujjat holati avtomatik yangilanadi</li></ul></li><li><strong>Click/Payme to'lov tizimlari:</strong><ul><li>Real-time to'lov holati tekshiruvi</li><li>QR-kod va havola orqali to'lov</li><li>Avtomatik xizmat faollashtirish</li></ul></li><li><strong>1C Buxgalteriya:</strong><ul><li>Excel/XML/CSV formatda ma'lumot almashinuvi</li><li>Avtomatik sinxronizatsiya</li></ul></li><li><strong>SMS/Email gateway:</strong><ul><li>UZINFOCOM va boshqa provayderlar</li><li>Avtomatik xabar yuborish</li></ul></li></ul>",
+      "answer_ru": "<p>Интеграция с внешними системами организована по следующим направлениям:</p><ul><li><strong>Система DIDOX:</strong><ul><li>Отправка и получение электронных документов</li><li>Подготовка в форматах PDF и XML</li><li>Автоматическое обновление статуса документов</li></ul></li><li><strong>Платежные системы Click/Payme:</strong><ul><li>Проверка статуса платежа в реальном времени</li><li>Оплата через QR-код и ссылку</li><li>Автоматическая активация услуг</li></ul></li><li><strong>1С Бухгалтерия:</strong><ul><li>Обмен данными в форматах Excel/XML/CSV</li><li>Автоматическая синхронизация</li></ul></li><li><strong>SMS/Email шлюз:</strong><ul><li>UZINFOCOM и другие провайдеры</li><li>Автоматическая отправка сообщений</li></ul></li></ul>",
+      "answer_cry": "<p>Ташқи тизимлар билан интеграция қуйидаги йўналишлар бўйича ташкил етилади:</p><ul><li><strong>DIDOX тизими:</strong><ul><li>Электрон ҳужжатлар юбориш ва қабул қилиш</li><li>PDF ва XML форматда тайёрлаш</li><li>Ҳужжат ҳолати автоматик янгиланади</li></ul></li><li><strong>Click/Payme тўлов тизимлари:</strong><ul><li>Реал-time тўлов ҳолати текшируви</li><li>QR-код ва ҳавола орқали тўлов</li><li>Автоматик хизмат фаоллаштириш</li></ul></li><li><strong>1C Бухгалтерия:</strong><ul><li>Excel/XML/CSV форматда маълумот алмашинуви</li><li>Автоматик синхронизация</li></ul></li><li><strong>SMS/Email gateway:</strong><ul><li>UZINFOCOM ва бошқа провайдерлар</li><li>Автоматик хабар юбориш</li></ul></li></ul>"
+    }
+  ]
+}
+'''
+
+# Ma'lumotlarni parse qilish
+data = json.loads(json_data)
+
+print("QuestionAnswer ma'lumotlarini import qilish boshlandi...")
+
+created_qas = []
+
+# QuestionAnswer modelini to'ldirish
+for qa_data in data['question_answers']:
+    try:
+        qa = QuestionAnswer.objects.create(
+            question_uz=qa_data['question_uz'],
+            question_ru=qa_data['question_ru'],
+            question_cry=qa_data['question_cry'],
+            answer_uz=qa_data['answer_uz'],
+            answer_ru=qa_data['answer_ru'],
+            answer_cry=qa_data['answer_cry']
+        )
+        
+        created_qas.append(qa)
+        print(f"✓ Q&A yaratildi: {qa.question_uz}")
+        
+    except Exception as e:
+        print(f"✗ Q&A yaratishda xato: {str(e)}")
+
+print(f"\nImport yakunlandi!")
+print(f"Jami yaratilgan Q&A: {len(created_qas)}")
+
+# Statistika
+print("\n=== STATISTIKA ===")
+total_qas = QuestionAnswer.objects.count()
+print(f"Jami QuestionAnswer yozuvlari: {total_qas}")
+
+# Mavzular bo'yicha taqsimot
+print("\n=== MAVZULAR BO'YICHA ===")
+topics = [
+    "Xizmat ko'rsatish usullari",
+    "Narxlar va tariflar", 
+    "To'lov tartibi",
+    "KTYADR ma'lumotlari",
+    "Eslatma xizmatlari",
+    "Elektron imzo",
+    "Monitoring tizimi",
+    "Xizmat muddatlari",
+    "Mablag'lar taqsimoti",
+    "Xalqaro integratsiya"
+]
+
+for i, topic in enumerate(topics):
+    if i < len(created_qas):
+        print(f"{topic}: {created_qas[i].question_uz}")
+
+print("\n🎉 Barcha QuestionAnswer ma'lumotlari muvaffaqiyatli qo'shildi!")
+print("📝 Har bir javob HTML formatda saqlandi")
+print("🌐 Uch tilda (O'zbek, Rus, Kirill) ma'lumotlar mavjud")
