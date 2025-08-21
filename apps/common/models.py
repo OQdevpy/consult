@@ -2,6 +2,9 @@ from django.db import models
 from django.utils.translation import gettext_lazy as _
 from django.contrib.contenttypes.fields import GenericForeignKey
 from django.contrib.contenttypes.models import ContentType
+from ckeditor.fields import RichTextField
+from parler.models import TranslatableModel, TranslatedFields
+
 
 class SingletonModel(models.Model):
     class Meta:
@@ -33,7 +36,6 @@ class SiteSettings(SingletonModel):
 
     def __str__(self):
         return "Sayt sozlamalari"
-
     
 
 class BaseModel(models.Model):
@@ -101,4 +103,13 @@ class File(BaseModel):
     def __str__(self):
         return self.original_filename
     
+
+class QuestionAnswer(TranslatableModel, BaseModel):
+    translations = TranslatedFields(
+        question_text = models.CharField(max_length=255),
+        answer_text = RichTextField()
+    )
+
+    def __str__(self):
+        return self.safe_translation_getter('question_text', any_language=True) or 'QA'
 
