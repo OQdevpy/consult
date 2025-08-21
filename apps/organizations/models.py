@@ -3,7 +3,7 @@ from apps.common.models import BaseModel, District
 
 # Create your models here.
 class Organization(BaseModel):
-    user = models.OneToOneField('accounts.User', on_delete=models.CASCADE, related_name='organization', verbose_name="User")
+    user = models.ForeignKey('accounts.User', on_delete=models.CASCADE, related_name='organization', verbose_name="User")
     name = models.CharField(max_length=255)
     tin = models.CharField(max_length=20, unique=True)
     address = models.TextField(blank=True, null=True)

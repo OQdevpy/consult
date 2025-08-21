@@ -3,20 +3,21 @@ from django.db import models
 from apps.accounts.models import User
 from apps.common.models import BaseModel, Region, District
 
+from ckeditor.fields import RichTextField
 
 # Create your models here.
 class ServiceCategory(BaseModel):
-    name = models.CharField(max_length=255, verbose_name="Category Name")
-    description = models.TextField(blank=True, verbose_name="Description")
-    icon = models.ImageField(upload_to='service_categories/', blank=True, null=True, verbose_name="Icon")
-    is_active = models.BooleanField(default=True, verbose_name="Is Active")
+    name_uz = models.CharField(max_length=255, verbose_name="Category Name (Uzbek)")
+    name_ru = models.CharField(max_length=255, verbose_name="Category Name (Russian)")
+    name_cry = models.CharField(max_length=255, verbose_name="Category Name (Cyrillic)")
+    
     class Meta:
         verbose_name = "Service Category"
         verbose_name_plural = "Service Categories"
 
     def __str__(self):
-        return self.name
-    
+        return self.name_uz
+
 
 class Service(BaseModel):
     DURATION_CHOICES = (
@@ -25,9 +26,13 @@ class Service(BaseModel):
         ("to_1_2_day", "1-2 kun ichida"),
         ("to_week", "1 hafta ichida"),
     )
-    name = models.CharField(max_length=255, verbose_name="Service Name")
-    description = models.TextField(blank=True, verbose_name="Description")
     category = models.ForeignKey(ServiceCategory, on_delete=models.CASCADE, related_name='services', verbose_name="Category")
+    name_uz = models.CharField(max_length=255, verbose_name="Service Name (Uzbek)")
+    name_ru = models.CharField(max_length=255, verbose_name="Service Name (Russian)")
+    name_cry = models.CharField(max_length=255, verbose_name="Service Name (Cyrillic)")
+    description_uz = RichTextField(blank=True, verbose_name="Description (Uzbek)")
+    description_ru = RichTextField(blank=True, verbose_name="Description (Russian)")
+    description_cry = RichTextField(blank=True, verbose_name="Description (Cyrillic)")
     price = models.DecimalField(max_digits=10, decimal_places=2, verbose_name="Price")
     duration = models.CharField(max_length=100, verbose_name="Duration", choices=DURATION_CHOICES, default="now")
     is_active = models.BooleanField(default=True, verbose_name="Is Active")
@@ -39,26 +44,29 @@ class Service(BaseModel):
         verbose_name_plural = "Services"
 
     def __str__(self):
-        return self.name
-    
+        return self.name_uz
 
 class ServiceItem(BaseModel):
     service = models.ForeignKey(Service, on_delete=models.CASCADE, related_name='items', verbose_name="Service")
-    name = models.CharField(max_length=255, verbose_name="Item Name")
-    description = models.TextField(blank=True, verbose_name="Description")
-    is_active = models.BooleanField(default=True, verbose_name="Is Active")
+    name_uz = models.CharField(max_length=255, verbose_name="Item Name (Uzbek)")
+    name_ru = models.CharField(max_length=255, verbose_name="Item Name (Russian)")
+    name_cry = models.CharField(max_length=255, verbose_name="Item Name (Cyrillic)")
 
     class Meta:
         verbose_name = "Service Item"
         verbose_name_plural = "Service Items"
 
     def __str__(self):
-        return self.name
+        return self.name_uz
     
 
 class ServicePackage(BaseModel):
-    name = models.CharField(max_length=255, verbose_name="Package Name")
-    description = models.TextField(blank=True, verbose_name="Description")
+    name_uz = models.CharField(max_length=255, verbose_name="Package Name (Uzbek)")
+    name_ru = models.CharField(max_length=255, verbose_name="Package Name (Russian)")
+    name_cry = models.CharField(max_length=255, verbose_name="Package Name (Cyrillic)")
+    description_uz = RichTextField(blank=True, verbose_name="Description (Uzbek)")
+    description_ru = RichTextField(blank=True, verbose_name="Description (Russian)")
+    description_cry = RichTextField(blank=True, verbose_name="Description (Cyrillic)")
     price = models.DecimalField(max_digits=10, decimal_places=2, verbose_name="Price")
     is_active = models.BooleanField(default=True, verbose_name="Is Active")
     duration_days = models.IntegerField(default=365, verbose_name="Validity (days)")
@@ -69,7 +77,7 @@ class ServicePackage(BaseModel):
         verbose_name_plural = "Service Packages"
 
     def __str__(self):
-            return self.name
+            return self.name_uz
 
 
 class PackageService(models.Model):
@@ -83,7 +91,7 @@ class PackageService(models.Model):
         verbose_name_plural = "Package Services"
 
     def __str__(self):
-        return f"{self.package.name} - {self.service.name}"
+        return f"{self.package.name_uz} - {self.service.name_uz}"
 
 
 class PackageFeature(BaseModel):
@@ -96,7 +104,7 @@ class PackageFeature(BaseModel):
         verbose_name_plural = "Package Features"
 
     def __str__(self):
-        return f"{self.package.name}: {self.feature_name}"
+        return f"{self.package.name_uz}: {self.feature_name}"
 
 
 class ServiceRequests(BaseModel):

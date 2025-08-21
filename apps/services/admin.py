@@ -19,26 +19,26 @@ class PackageFeatureInline(admin.TabularInline):
 
 @admin.register(ServiceCategory)
 class ServiceCategoryAdmin(admin.ModelAdmin):
-    list_display = ('name', 'is_active')
-    search_fields = ('name',)
+    list_display = ('id','name_uz', 'is_active')
+    search_fields = ('name_uz',)
     list_filter = ('is_active',)
-    ordering = ('name',)
+    ordering = ('name_uz',)
 
 @admin.register(Service)
 class ServiceAdmin(admin.ModelAdmin):
-    list_display = ('name', 'category', 'price', 'duration', 'is_active', 'is_popular')
-    search_fields = ('name', 'description')
+    list_display = ('name_uz', 'category', 'price', 'duration', 'is_active', 'is_popular')
+    search_fields = ('name_uz', 'description_uz')
     list_filter = ('category', 'is_active', 'is_popular', 'duration')
     inlines = [ServiceItemInline]
-    ordering = ('name',)
+    ordering = ('name_uz',)
 
 @admin.register(ServicePackage)
 class ServicePackageAdmin(admin.ModelAdmin):
-    list_display = ('name', 'price', 'duration_days', 'is_active')
-    search_fields = ('name', 'description')
+    list_display = ('name_uz', 'price', 'duration_days', 'is_active')
+    search_fields = ('name_uz', 'description_uz')
     list_filter = ('is_active',)
     inlines = [PackageServiceInline, PackageFeatureInline]
-    ordering = ('name',)
+    ordering = ('name_uz',)
 
 @admin.register(PackageService)
 class PackageServiceAdmin(admin.ModelAdmin):
