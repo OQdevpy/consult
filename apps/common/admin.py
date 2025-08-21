@@ -1,7 +1,7 @@
 from django.contrib import admin
 from django.http import HttpResponseRedirect
 from .models import Region, District, SiteSettings, QuestionAnswer
-from parler.admin import TranslatableAdmin
+
 
 # Register your models here.
 
@@ -38,9 +38,8 @@ class SiteSettingsAdmin(admin.ModelAdmin):
 
 
 @admin.register(QuestionAnswer)
-class QuestionAnswerAdmin(TranslatableAdmin):
-    list_display = ('id', 'question_text_any')
-    search_fields = ('translations__question_text', 'translations__answer_text')
+class QuestionAnswerAdmin(admin.ModelAdmin):
+    list_display = ('id', 'question_uz')
+    search_fields = ('question_uz', 'question_ru', 'question_cry', 'answer_uz', 'answer_ru', 'answer_cry')
 
-    def question_text_any(self, obj):
-        return obj.safe_translation_getter('question_text', any_language=True)
+    
