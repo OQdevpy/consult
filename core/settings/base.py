@@ -15,7 +15,7 @@ DEBUG = config('DEBUG', default=True, cast=bool)
 
 # ALLOWED_HOSTS = config('ALLOWED_HOSTS', default='localhost,127.0.0.1').split(',')
 ALLOWED_HOSTS = ['*']
-
+APPEND_SLASH = False
 CSRF_TRUSTED_ORIGINS = [
     "http://127.0.0.1:8000",
     "http://localhost:8000",
@@ -45,8 +45,7 @@ THIRD_PARTY_APPS = [
     'drf_spectacular',
     'query_counter',
     'ckeditor',
-    'ckeditor_uploader',
-    'parler',
+    'ckeditor_uploader'
 ]
 
 LOCAL_APPS = [
