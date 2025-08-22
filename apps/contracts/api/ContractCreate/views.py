@@ -9,8 +9,8 @@ import logging
 from apps.accounts.permissions import IsAuthenticated
 
 
-from .serializers import ContractCreateSerializer, PaymentCreateSerializer, ContractDetailSerializer
-from ...models import Contract, Payment
+from .serializers import ContractCreateSerializer, ContractDetailSerializer
+from ...models import Contract
 
 logger = logging.getLogger(__name__)
 
@@ -146,52 +146,5 @@ class ContractSignView(CreateAPIView):
             return Response({
                 'success': False,
                 'message': "Imzolashda xatolik yuz berdi",
-                'error': str(e)
-            }, status=status.HTTP_400_BAD_REQUEST)
-
-
-class PaymentCreateView(CreateAPIView):
-    """
-    To'lov yaratish uchun API View
-    
-    POST /api/contracts/payment/
-    {
-        "contract": 1,
-        "amount": 1000000.00,
-        "transaction_id": "TXN123456789",
-        "payment_details": {"method": "card", "gateway": "payme"}
-    }
-    """
-    serializer_class = PaymentCreateSerializer
-    permission_classes = (IsAuthenticated,)
-    
-    def create(self, request, *args, **kwargs):
-        """Yangi to'lov yaratish"""
-        try:
-            serializer = self.get_serializer(data=request.data)
-            serializer.is_valid(raise_exception=True)
-            
-            with transaction.atomic():
-                payment = serializer.save()
-                
-                # Contract statusini yangilash
-                contract = payment.contract
-                if payment.status == 'completed':
-                    contract.status = 'completed'
-                    contract.save(update_fields=['status'])
-                
-                logger.info(f"Payment created for contract {contract.contract_number}: {payment.amount}")
-                
-                return Response({
-                    'success': True,
-                    'message': "To'lov muvaffaqiyatli yaratildi",
-                    'data': PaymentCreateSerializer(payment).data
-                }, status=status.HTTP_201_CREATED)
-                
-        except Exception as e:
-            logger.error(f"Payment creation failed: {str(e)}")
-            return Response({
-                'success': False,
-                'message': "To'lov yaratishda xatolik yuz berdi",
                 'error': str(e)
             }, status=status.HTTP_400_BAD_REQUEST)

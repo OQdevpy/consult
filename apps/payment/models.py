@@ -1,3 +1,105 @@
+from decimal import Decimal
+from django.conf import settings
 from django.db import models
+from django.utils.translation import gettext_lazy as _
+from apps.services.models import Service
+from apps.accounts.models import User
 
-# Create your models here.
+
+class Provider(models.TextChoices):
+    PAYME = "payme", _("Payme")
+    CLICK = "click", _("Click")
+
+
+class TransactionStatus(models.TextChoices):
+    WAITING = "waiting", _("Waiting")
+    PAID = "paid", _("Paid")
+    FAILED = "failed", _("Failed")
+    CANCELED = "canceled", _("Canceled")
+
+
+class TimeStamped(models.Model):
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    is_active = models.BooleanField(default=True)
+
+    class Meta:
+        abstract = True
+
+    def delete(self, *args, **kwargs):
+        self.is_active = False
+        self.save()
+
+    def hard_delete(self, *args, **kwargs):
+        super().delete(*args, **kwargs)
+
+
+class Order(TimeStamped):
+    user = models.ForeignKey(verbose_name=_("User"), to=User, on_delete=models.CASCADE)
+    service = models.ForeignKey(verbose_name=_("Service"), to=Service, on_delete=models.CASCADE)
+    provider = models.CharField(verbose_name=_("Provider"), max_length=255, choices=Provider.choices)
+    amount = models.DecimalField(max_digits=10, decimal_places=2, verbose_name="Amount")
+    is_paid = models.BooleanField(verbose_name=_("Is paid"), default=False)
+    is_canceled = models.BooleanField(verbose_name=_("Is canceled"), default=False)
+
+    class Meta:
+        verbose_name = _("Order")
+        verbose_name_plural = _("Orders")
+        constraints = [
+            models.UniqueConstraint(
+                fields=["user", "service"],
+                condition=models.Q(is_paid=False, is_canceled=False),
+                name="uniq_active_order_per_service_per_user",
+            )
+        ]
+
+    def get_payment_url(self):
+        payment_url = ""
+        return_url = settings.PROVIDERS["return_url"]
+
+        if self.provider == Provider.CLICK:
+            url = settings.PROVIDERS["click"]["url"]  # noqa
+            merchant_id = settings.PROVIDERS["click"]["merchant_id"]
+            service_id = settings.PROVIDERS["click"]["merchant_service_id"]
+            params = (
+                f"?service_id={service_id}&merchant_id={merchant_id}&"                                  
+                f"amount={self.amount}&transaction_param={self.id}&return_url={return_url}"
+            )
+            payment_url = f'{settings.PROVIDERS["click"]["url"]}/{params}'
+
+        return payment_url
+
+    def save(self, *args, **kwargs):
+        if not self.pk:
+            self.amount = self.service.price if self.service_id else Decimal("0.00")
+        else:
+            if self.is_paid:
+                pass
+        super().save(*args, **kwargs)
+
+
+class Transaction(TimeStamped):
+    order = models.ForeignKey(verbose_name=_("Order"), to="Order", on_delete=models.CASCADE)
+    transaction_id = models.CharField(verbose_name=_("Transaction id"), max_length=255)
+    amount = models.DecimalField(verbose_name=_("Amount"), max_digits=10, decimal_places=2)
+    status = models.CharField(max_length=63, verbose_name=_("Status"), choices=TransactionStatus.choices)
+    paid_at = models.DateTimeField(verbose_name=_("Paid At"), null=True, blank=True)
+    cancel_time = models.DateTimeField(verbose_name=_("Cancel Time"), null=True, blank=True)
+
+    class Meta:
+        verbose_name = _("Transaction")
+        verbose_name_plural = _("Transactions")
+
+
+class PaymentMerchantRequestLog(TimeStamped):
+    provider = models.CharField(max_length=63, verbose_name=_("Provider"), choices=Provider.choices)
+    header = models.TextField(verbose_name=_("Header"))
+    body = models.TextField(verbose_name=_("Body"))
+    method = models.CharField(verbose_name=_("Method"), max_length=32)
+    response = models.TextField(null=True, blank=True)
+    response_status_code = models.IntegerField(null=True, blank=True)
+    type = models.CharField(max_length=32)
+
+    class Meta:
+        verbose_name = _("Payment Merchant Request Log")
+        verbose_name_plural = _("Payment Merchant Request Logs")

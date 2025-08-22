@@ -3,7 +3,6 @@ from apps.contracts.api.ContractView.views import ContractList
 from apps.contracts.api.ContractCreate.views import (
     ContractCreateView, 
     ContractSignView, 
-    PaymentCreateView
 )
 
 
@@ -18,7 +17,5 @@ urlpatterns = [
     
     # Contract imzolash
     path('<int:contract_id>/sign/', ContractSignView.as_view(), name='contract-sign'),
-    
-    # To'lov yaratish
-    path('payment/', PaymentCreateView.as_view(), name='payment-create'),
+
 ]
