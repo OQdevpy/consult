@@ -45,13 +45,7 @@ class Order(TimeStamped):
     class Meta:
         verbose_name = _("Order")
         verbose_name_plural = _("Orders")
-        constraints = [
-            models.UniqueConstraint(
-                fields=["user", "service"],
-                condition=models.Q(is_paid=False, is_canceled=False),
-                name="uniq_active_order_per_service_per_user",
-            )
-        ]
+
 
     def get_payment_url(self):
         payment_url = ""
