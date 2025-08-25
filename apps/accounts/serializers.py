@@ -1,12 +1,15 @@
-from django.utils.encoding import smart_str, force_str, DjangoUnicodeDecodeError
 from rest_framework_simplejwt.tokens import RefreshToken, TokenError
-from django.contrib.auth.tokens import PasswordResetTokenGenerator
 from rest_framework.exceptions import AuthenticationFailed
+from rest_framework import serializers
+
+from django.utils.encoding import smart_str, force_str, DjangoUnicodeDecodeError
+from django.contrib.auth.tokens import PasswordResetTokenGenerator
 from django.utils.http import urlsafe_base64_decode
 from django.contrib.auth import authenticate
-from rest_framework import serializers
-from apps.accounts.models import Subscribe, User
+from django.conf import settings
 
+from apps.accounts.models import Subscribe, User
+from apps.common.utils import TelegramTokenManager
 
 class JSONSerializerField(serializers.Field):
     """ Serializer for JSONField -- required to make field writable"""
@@ -175,10 +178,16 @@ class UserUpdateEmailSerializer(serializers.ModelSerializer):
 
 
 class UserUpdateSerializer(serializers.ModelSerializer):
+    telegram_bot_link = serializers.SerializerMethodField(read_only=True)
+
+    def get_telegram_bot_link(self, obj):
+        reg_token = TelegramTokenManager.generate_token(obj.id)
+        return f"https://t.me/{settings.TELEGRAM_BOT_USERNAME}?start={reg_token}"
+
     class Meta:
         model = User
         fields = ("first_name", "last_name", "middle_name",
-                  "gender", "birth_date", "email", "role",)
+                  "gender", "birth_date", "email", "role", "telegram_bot_link")
         read_only_fields = ("email",)
 
 

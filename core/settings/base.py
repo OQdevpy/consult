@@ -388,3 +388,6 @@ CELERY_TIMEZONE = TIME_ZONE
 
 DIDOX_BASE_URL = config('DIDOX_BASE_URL', default='https://api.didox.com')
 DIDOX_PARTNER_TOKEN = config('DIDOX_PARTNER_TOKEN', default='')
+
+TELEGRAM_BOT_TOKEN = config('TELEGRAM_BOT_TOKEN', default='')
+TELEGRAM_BOT_USERNAME = config('TELEGRAM_BOT_USERNAME', default='')
