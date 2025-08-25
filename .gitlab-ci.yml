@@ -30,6 +30,7 @@ deploy-job:
     - echo "🔄 Servislarni qayta ishga tushirish..."
     - sudo systemctl restart apiconsult
     - sudo systemctl restart nginx
+    - sudo systemctl restart consultbot
     - echo "✅ Deploy muvaffaqiyatli tugadi!"
   only:
     - main
