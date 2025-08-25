@@ -215,17 +215,29 @@ class TelegramBot:
     async def show_contracts(self, update: Update, context: ContextTypes.DEFAULT_TYPE, user):
         """Shartnomalar ma'lumotlarini ko'rsatish"""
         try:
-            contracts_text = f"📋 *Shartnomalar bo'limi:*\n\n" \
-                            f"👤 *Foydalanuvchi:* {user.full_name}\n\n" \
-                            f"📄 *Shartnomalar statistikasi:*\n" \
-                            f"• Faol shartnomalar: 0 ta\n" \
-                            f"• Tugagan shartnomalar: 0 ta\n" \
-                            f"• Jami shartnomalar: 0 ta\n" \
-                            f"• Oxirgi yangilangan: Hozir\n\n" \
-                            f"🌐 *Batafsil ma'lumot uchun web sahifangizga tashrif buyuring.*"
-            
+            from apps.contracts.models import Contract
+            # Statuslar bo'yicha countlarni olish
+            total_count = await sync_to_async(Contract.objects.filter(user=user).count)()
+            active_count = await sync_to_async(Contract.objects.filter(user=user, status='created').count)()
+            completed_count = await sync_to_async(Contract.objects.filter(user=user, status='completed').count)()
+            cancelled_count = await sync_to_async(Contract.objects.filter(user=user, status='cancelled').count)()
+            pending_count = await sync_to_async(Contract.objects.filter(user=user, status='pending').count)()
+            last_contract = await sync_to_async(Contract.objects.filter(user=user).order_by('-end_date').first)()
+            last_updated = last_contract.end_date.strftime('%d.%m.%Y %H:%M') if last_contract else 'Mavjud emas'
+
+            contracts_text = (
+                f"📋 *Shartnomalar bo'limi:*\n\n"
+                f"👤 *Foydalanuvchi:* {user.full_name}\n\n"
+                f"📄 *Shartnomalar statistikasi:*\n"
+                f"• Faol shartnomalar: {active_count} ta\n"
+                f"• Tugagan shartnomalar: {completed_count} ta\n"
+                f"• Bekor qilingan: {cancelled_count} ta\n"
+                f"• Kutilayotgan: {pending_count} ta\n"
+                f"• Jami shartnomalar: {total_count} ta\n"
+                f"• Oxirgi yangilangan: {last_updated}\n\n"
+                f"🌐 *Batafsil ma'lumot uchun web sahifangizga tashrif buyuring.*"
+            )
             await update.message.reply_text(contracts_text, parse_mode='Markdown')
-            
         except Exception as e:
             logger.error(f"Show contracts error: {e}")
             await update.message.reply_text("❌ Shartnomalar ma'lumotlarini olishda xatolik.")
