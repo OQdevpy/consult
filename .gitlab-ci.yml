@@ -7,8 +7,6 @@ variables:
   
 deploy-job:
   stage: deploy
-  tags:
-    - shell  # yoki sizda mavjud bo'lgan tag nomi
   script:
     - echo "🚀 Deploy boshlanmoqda..."
     
