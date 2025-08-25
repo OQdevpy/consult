@@ -74,7 +74,7 @@ class ContractCreateSerializer(serializers.Serializer):
         """Create contract after successful DIDOX document creation"""
         service_package_id = validated_data.get('service_package_id')
         user = self.context['request'].user
-        org = user.organization
+        org = user.organization.first()
 
         # Get service package
         service_package = ServicePackage.objects.get(id=service_package_id)

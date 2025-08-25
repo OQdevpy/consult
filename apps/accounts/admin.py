@@ -29,6 +29,7 @@ class UserAdmin(UserAdmin):
                     "role",
                     "gender",
                     "birth_date",
+                    "telegram_chat_id",
                     # "address",
                 )
             },
