@@ -15,7 +15,9 @@ deploy-job:
     - echo "📥 Git credentials sozlash..."
     - git remote set-url origin "https://gitlab-ci-token:${CI_JOB_TOKEN}@tester.stat.uz/consalt/backend.git"
     - echo "📥 Git pull qilinyapti..."
-    - git pull origin main
+    - git fetch origin main
+    - git reset --hard origin/main
+    - git clean -fd
     - echo "🐍 Virtual environment faollashtirish..."
     - source $PYTHON_ENV/bin/activate
     - echo "📦 Dependencies o'rnatilmoqda..."
