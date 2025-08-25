@@ -184,8 +184,7 @@ class TelegramBot:
 *Rol:* {user.get_role_display()}
 *Foydalanuvchi turi:* {user.get_user_type_display()}
 *Ro'yxatdan o'tgan sana:* {user.date_joined.strftime('%d.%m.%Y %H:%M')}
-*Holat:* {'✅ Faol' if user.is_active else '❌ Nofaol'}
-*Tasdiqlangan:* {'✅ Ha' if user.is_verify else '❌ Yo\'q'}"""
+*Holat:* {'✅ Faol' if user.is_active else '❌ Nofaol'}"""
             )
 
             await update.message.reply_text(profile_text, parse_mode='Markdown')
