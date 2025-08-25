@@ -33,6 +33,5 @@ deploy-job:
     - echo "✅ Deploy muvaffaqiyatli tugadi!"
   only:
     - main
-  when: manual
   environment:
     name: production
