@@ -1,37 +1,57 @@
 stages:
   - deploy
 
+variables:
+  PROJECT_PATH: "/var/www/backend"
+  PYTHON_ENV: "venv"
+  
 deploy-job:
   stage: deploy
   tags:
-    - deploy   # faqat shu tegli runner ishlaydi
+    - shell  # yoki sizda mavjud bo'lgan tag nomi
   script:
     - echo "🚀 Deploy boshlanmoqda..."
-    - cd /var/www/backend
-
-    # 🔑 Git repo yangilash
-    - git config --global credential.helper store
-    - echo "https://gitlab-ci-token:${CI_JOB_TOKEN}@gitlab.com" > ~/.git-credentials
-    - git reset --hard
-    - git pull origin main
-
-    # 🔧 Virtual environment aktiv qilish
-    - source venv/bin/activate  
-
-    # 📦 Python dependencies yangilash
+    
+    # Current user va permissions check
+    - whoami
+    - pwd
+    
+    # Project direktoryga o'tish
+    - cd $PROJECT_PATH
+    
+    # Git repository yangilash
+    - echo "📥 Git pull qilinyapti..."
+    - git fetch origin
+    - git reset --hard origin/main
+    - git clean -fd
+    
+    # Virtual environment faollashtirish
+    - echo "🐍 Virtual environment faollashtirish..."
+    - source $PYTHON_ENV/bin/activate
+    
+    # Dependencies yangilash
+    - echo "📦 Dependencies o'rnatilmoqda..."
     - pip install --upgrade pip
     - pip install -r requirements.txt
-
-    # 📂 Django migratsiyalar
+    
+    # Django operatsiyalar
+    - echo "🗄️ Database migrate..."
     - python manage.py migrate --noinput
-
-    # 🌐 Statik fayllarni yig‘ish
-    - python manage.py collectstatic --noinput
-
-    # 🔄 Servislarni qayta ishga tushirish
-    - systemctl restart apiconsult
-    - systemctl restart nginx
-
-    - echo "✅ Deploy tugadi!"
+    
+    - echo "📂 Static files yig'ilmoqda..."
+    - python manage.py collectstatic --noinput --clear
+    
+    # Servislarni qayta ishga tushirish (sudo kerak bo'lishi mumkin)
+    - echo "🔄 Servislarni qayta ishga tushirish..."
+    - sudo systemctl restart apiconsult
+    - sudo systemctl restart nginx
+    
+    - echo "✅ Deploy muvaffaqiyatli tugadi!"
+    
   only:
     - main
+  
+  # Faqat manual deploy
+  when: manual
+  
+  
