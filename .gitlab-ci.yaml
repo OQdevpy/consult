@@ -1,124 +1,19 @@
 stages:
-  # - lint
-  - git pull
-  - install requirements
-  # - check
-  # - test
-  - collectstatic
-  - migrate
   - deploy
 
-# flake8:
-#   stage: lint
-#   tags:
-#     - dev
-#   before_script:
-#     - sudo docker-compose -f local.yml build
-#   script:
-#     - sudo docker-compose -f local.yml run --rm django flake8
-#   after_script:
-#     - sudo docker-compose -f local.yml down
-
-git_pull:
-  stage: git pull
-  tags: 
-    - mijoz
-  script:
-   - cd ${HOMEPATH}
-   - source venv/bin/activate
-   - whoami
-   - git pull https://gitlab-ci-token:${CI_JOB_TOKEN}@tester.stat.uz/consalt/backend.git/ main
-  only:
-   - main
-
-install_requirements:
-  stage: install requirements
-  tags:
-    - mijoz
-  script:
-   - cd ${HOMEPATH}
-   - source venv/bin/activate
-   - pip install -r requirements/production.txt
-   - python manage.py check
-  # only:
-  #  - main
-  rules:
-    - if: '$CI_COMMIT_REF_NAME == "main"'
-      changes:
-      - requirements/production.txt
-      - requirements/base.txt
-
-collectstatic:
-  stage: collectstatic
-  tags:
-    - mijoz
-  script:
-    - cd ${HOMEPATH}
-    - source venv/bin/activate
-    - python manage.py collectstatic --noinput
-  when: manual
-  rules:
-    - if: '$CI_COMMIT_REF_NAME == "main"'
-      changes:
-      - staticfiles/*
-
-pytest:
-  stage: test
-  tags:
-    - mijoz
-  script:
-   - cd ${HOMEPATH}
-   - source venv/bin/activate
-   - python manage.py test --parallel --exclude-tag=dev-mode
-    # - python manage.py test
-  only:
-   - main
-
-makemigration_check:
-  stage: check
-  tags:
-    - mijoz
-  script:
-   - cd ${HOMEPATH}
-   - source venv/bin/activate
-   - python manage.py makemigrations --check --dry-run 
-    # - python manage.py test
-  only:
-   - main
-
-migrate:
-  stage: migrate
-  tags:
-    - mijoz
-  script:
-    - cd ${HOMEPATH}
-    - source venv/bin/activate
-    - python manage.py migrate
-  when: manual
-  only:
-    - main
-
-deploy:
+deploy-job:
   stage: deploy
   tags:
-    - mijoz
+    - deploy
   script:
-    - whoami
-    - cd ${HOMEPATH}
-    - bash deploy_scripts/restart_2.sh
+    - echo "Deploy boshlanmoqda..."
+    - cd /var/www/backend 
+    - git pull origin main
+    - source venv/bin/activate  
+    - pip install -r requirements.txt
+    - python manage.py migrate --noinput
+    - python manage.py collectstatic --noinput
+    - systemctl restart apiconsult
+    - systemctl restart nginx
   only:
     - main
-
-
-# deploy_instance_2:
-#   stage: deploy
-#   tags:
-#     - mijoz
-#   script:
-#     - whoami
-#     - cd ${HOMEPATH}
-#     - bash deploy_scripts/instance-2/restart_2.sh
-#   dependencies:
-#     - deploy
-#   only:
-#     - main
