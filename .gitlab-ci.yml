@@ -10,12 +10,17 @@ deploy-job:
   script:
     - echo "🚀 Deploy boshlanmoqda..."
     
-    # Current user va permissions check
+    # Basic info
     - whoami
     - pwd
     
-    # Project direktoryga o'tish
+    # Project direktoryga o'tish va debug
     - cd $PROJECT_PATH
+    - echo "📥 Git credentials sozlash..."
+    - echo "CI_JOB_TOKEN mavjud: $([ -n "$CI_JOB_TOKEN" ] && echo 'YES' || echo 'NO')"
+    
+    # Git credentials va remote URL sozlash
+    - git remote set-url origin "https://gitlab-ci-token:${CI_JOB_TOKEN}@tester.stat.uz/consalt/backend.git"
     
     # Git repository yangilash
     - echo "📥 Git pull qilinyapti..."
@@ -37,7 +42,7 @@ deploy-job:
     - echo "📂 Static files yig'ilmoqda..."
     - python manage.py collectstatic --noinput --clear
     
-    # Servislarni qayta ishga tushirish (sudo kerak bo'lishi mumkin)
+    # Servislarni qayta ishga tushirish
     - echo "🔄 Servislarni qayta ishga tushirish..."
     - sudo systemctl restart apiconsult
     - sudo systemctl restart nginx
@@ -47,7 +52,7 @@ deploy-job:
   only:
     - main
   
-  # Faqat manual deploy
   when: manual
   
-  
+  environment:
+    name: production
