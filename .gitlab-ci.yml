@@ -19,9 +19,7 @@ deploy-job:
     
     # Git repository yangilash
     - echo "📥 Git pull qilinyapti..."
-    - git fetch origin
-    - git reset --hard origin/main
-    - git clean -fd
+    - git pull origin main
     
     # Virtual environment faollashtirish
     - echo "🐍 Virtual environment faollashtirish..."
