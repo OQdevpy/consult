@@ -4,55 +4,33 @@ stages:
 variables:
   PROJECT_PATH: "/var/www/backend"
   PYTHON_ENV: "venv"
-  
+
 deploy-job:
   stage: deploy
   script:
     - echo "🚀 Deploy boshlanmoqda..."
-    
-    # Basic info
     - whoami
     - pwd
-    
-    # Project direktoryga o'tish va debug
     - cd $PROJECT_PATH
     - echo "📥 Git credentials sozlash..."
-    - echo "CI_JOB_TOKEN mavjud: $([ -n "$CI_JOB_TOKEN" ] && echo 'YES' || echo 'NO')"
-    
-    # Git credentials va remote URL sozlash
     - git remote set-url origin "https://gitlab-ci-token:${CI_JOB_TOKEN}@tester.stat.uz/consalt/backend.git"
-    
-    # Git repository yangilash
     - echo "📥 Git pull qilinyapti..."
     - git pull origin main
-    
-    # Virtual environment faollashtirish
     - echo "🐍 Virtual environment faollashtirish..."
     - source $PYTHON_ENV/bin/activate
-    
-    # Dependencies yangilash
     - echo "📦 Dependencies o'rnatilmoqda..."
     - pip install --upgrade pip
     - pip install -r requirements.txt
-    
-    # Django operatsiyalar
     - echo "🗄️ Database migrate..."
     - python manage.py migrate --noinput
-    
     - echo "📂 Static files yig'ilmoqda..."
     - python manage.py collectstatic --noinput --clear
-    
-    # Servislarni qayta ishga tushirish
     - echo "🔄 Servislarni qayta ishga tushirish..."
     - sudo systemctl restart apiconsult
     - sudo systemctl restart nginx
-    
     - echo "✅ Deploy muvaffaqiyatli tugadi!"
-    
   only:
     - main
-  
   when: manual
-  
   environment:
     name: production
