@@ -22,7 +22,7 @@ deploy-job:
     - source $PYTHON_ENV/bin/activate
     - echo "📦 Dependencies o'rnatilmoqda..."
     - pip install --upgrade pip
-    - pip install -r requirements.txt
+    - pip install -r  requirements/base.txt
     - echo "🗄️ Database migrate..."
     - python manage.py migrate --noinput
     - echo "📂 Static files yig'ilmoqda..."
