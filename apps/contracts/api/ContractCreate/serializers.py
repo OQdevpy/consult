@@ -19,6 +19,7 @@ from ...utils import  create_didox_client, DidoxAPIError
 
 class ContractCreateSerializer(serializers.Serializer):
     service_package_id = serializers.IntegerField(required=True)
+
     
     class Meta:
         fields = ['service_package_id']
@@ -37,7 +38,7 @@ class ContractCreateSerializer(serializers.Serializer):
             
         return value
 
-    def _prepare_didox_payload(self, org, service_package):
+    def _prepare_didox_payload(self, org, service_package, seller):
         """Prepare payload for DIDOX API with mock data"""
         
         current_date = timezone.now().strftime('%Y-%m-%d')
@@ -54,17 +55,17 @@ class ContractCreateSerializer(serializers.Serializer):
                 "ContractNo": contract_no,
                 "ContractDate": current_date
             },
-            "SellerTin": "200523356",  # Mock seller TIN
+            "SellerTin": seller.tin,  # Mock seller TIN
             "Seller": {
-                "Name": "\"DIDOX TECH\" MCHJ",  # Mock seller name
+                "Name": seller.name,  # Mock seller name
                 "BranchCode": "",
                 "BranchName": "",
-                "Address": "ГОРОД ТАШКЕНТ ЯШНАБАДСКИЙ РАЙОН Фидойилар МФЙ, Махтумкули кучаси, 114а-уй"
+                "Address": seller.address
             },
-            "BuyerTin": "50708045210022",
+            "BuyerTin": org.branch.inn,
             "Buyer": {
-                "Name": org.name if hasattr(org, 'name') else "",
-                "Address": org.address if hasattr(org, 'address') else "",
+                "Name": org.branch.name,
+                "Address": org.branch.address,
                 "BranchCode": "",
                 "BranchName": ""
             }
@@ -74,7 +75,7 @@ class ContractCreateSerializer(serializers.Serializer):
         """Create contract after successful DIDOX document creation"""
         service_package_id = validated_data.get('service_package_id')
         user = self.context['request'].user
-        org = user.organization.first()
+        org = user.organization
 
         # Get service package
         service_package = ServicePackage.objects.get(id=service_package_id)

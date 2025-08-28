@@ -2,7 +2,7 @@ from django.utils.translation import gettext_lazy as _
 from drf_yasg.utils import swagger_auto_schema
 from rest_framework.response import Response
 
-from apps.common.models import Setting
+from apps.common.models import  SiteSettings
 from apps.payment.api_endpoints.click.provider import ClickProvider
 from apps.payment.models import Provider, TransactionStatus
 from apps.payment.service import TransactionBehavior
@@ -65,7 +65,7 @@ class ClickCompleteAPIView(PaymentView):
         response["received_card"] = transaction.amount * 100
 
         product_name = str(transaction.order.id)
-        setting = Setting.load()
+        setting = SiteSettings.load()
         response["fiscal_items"].append(
             {
                 "Name": product_name,
