@@ -4,8 +4,8 @@ from rest_framework.generics import ListAPIView
 from rest_framework.response import Response
 from rest_framework import status
 
-from apps.common.models import QuestionAnswer
-from apps.common.serializers import QuestionAnswerSerializer
+from apps.common.models import Branch, QuestionAnswer
+from apps.common.serializers import BranchSerializer, QuestionAnswerSerializer
 
 
 # Parol orqali token olish
@@ -114,3 +114,10 @@ class GoodsignCompanyLoginView(APIView):
 class QuestionAnswerAPIView(ListAPIView):
     queryset = QuestionAnswer.objects.all()
     serializer_class = QuestionAnswerSerializer
+
+
+
+class BranchListAPIView(ListAPIView):
+	queryset = Branch.objects.all()
+	serializer_class = BranchSerializer
+	pagination_class = None  

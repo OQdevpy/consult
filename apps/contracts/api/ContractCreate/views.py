@@ -26,8 +26,8 @@ class ContractCreateView(CreateAPIView):
     permission_classes = (IsAuthenticated,)
 
     def create(self, request, *args, **kwargs):
-        # """Create new contract"""
-        # try:
+        """Create new contract"""
+        try:
             serializer = self.get_serializer(data=request.data, context={'request': request})
             serializer.is_valid(raise_exception=True)
             
@@ -60,19 +60,19 @@ class ContractCreateView(CreateAPIView):
 
             return Response(response_data, status=status.HTTP_201_CREATED)
             
-        # except serializers.ValidationError as e:
-        #     logger.error(f"Validation error in contract creation: {str(e)}")
-        #     return Response({
-        #         'success': False,
-        #         'message': "Ma'lumotlarda xatolik mavjud",
-        #         'errors': e.detail
-        #     }, status=status.HTTP_400_BAD_REQUEST)
+        except serializers.ValidationError as e:
+            logger.error(f"Validation error in contract creation: {str(e)}")
+            return Response({
+                'success': False,
+                'message': "Ma'lumotlarda xatolik mavjud",
+                'errors': e.detail
+            }, status=status.HTTP_400_BAD_REQUEST)
             
-        # except Exception as e:
-        #     logger.error(f"Unexpected error in contract creation: {str(e)}")
-        #     return Response({
-        #         'success': False,
-        #         'message': "Shartnoma yaratishda xatolik yuz berdi",
-        #         'error': str(e)
-        #     }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+        except Exception as e:
+            logger.error(f"Unexpected error in contract creation: {str(e)}")
+            return Response({
+                'success': False,
+                'message': "Shartnoma yaratishda xatolik yuz berdi",
+                'error': str(e)
+            }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 

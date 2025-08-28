@@ -1,6 +1,6 @@
 from django.contrib import admin
 from django.http import HttpResponseRedirect
-from .models import Region, District, SiteSettings, QuestionAnswer
+from .models import Branch, Region, District, SiteSettings, QuestionAnswer
 
 
 # Register your models here.
@@ -43,3 +43,8 @@ class QuestionAnswerAdmin(admin.ModelAdmin):
     search_fields = ('question_uz', 'question_ru', 'question_cry', 'answer_uz', 'answer_ru', 'answer_cry')
 
     
+@admin.register(Branch)
+class BranchAdmin(admin.ModelAdmin):
+    list_display = ('name', 'region', 'inn', 'address')
+    search_fields = ('name', 'inn', 'address')
+    list_filter = ('region',)
