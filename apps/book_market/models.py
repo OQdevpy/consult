@@ -69,6 +69,11 @@ class OrderItem(BaseModel):
             models.Index(fields=["book"])
         ]
 
+    def __str__(self):
+
+        book_name = getattr(self.book, "name", None) or "No Book"
+        return f"{book_name} × {self.quantity} (#{self.pk})"
+
     @property
     def subtotal(self):
         return self.price_snapshot * self.quantity

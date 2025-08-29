@@ -25,6 +25,7 @@ urlpatterns += [
     path('api/contracts/', include('apps.contracts.api.api_urls', namespace='contracts')),
     path('api/common/', include('apps.common.urls', namespace='common')),
     path("api/orders/", include('apps.payment.urls', namespace='orders')),
+    path('api/books/', include('apps.book_market.api.api_urls', namespace='orders')),
 ]
 
 
