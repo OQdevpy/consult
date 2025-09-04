@@ -1,4 +1,6 @@
-import os
+from datetime import datetime
+from django.db.models import Count
+from django.db.models.functions import ExtractMonth
 import random
 from django.http import HttpResponseRedirect
 from rest_framework.response import Response
@@ -10,11 +12,12 @@ from django.utils.encoding import (
     smart_bytes,
     DjangoUnicodeDecodeError,
 )
+from drf_spectacular.utils import extend_schema, OpenApiParameter, OpenApiTypes
+
 from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
 from django.contrib.sites.shortcuts import get_current_site
 from rest_framework import generics, status, views, permissions
 from apps.accounts.models import Subscribe, User
-from django.template.loader import render_to_string
 from apps.accounts.serializers import (
     ResetPasswordEmailRequestSerializer,
     SubscribeSerializer,
@@ -27,6 +30,7 @@ from apps.accounts.serializers import (
     UserListSerializer,
     LogoutSerializer,
     LoginSerializer,
+    YearlyUserStatSerializer
 )
 from .permissions import IsOwnUserOrReadOnly
 from django.core.mail import send_mail
@@ -313,3 +317,53 @@ class UserProfileView(generics.RetrieveAPIView):
 
     def get_object(self):
         return self.request.user
+
+
+UZ_MONTHS = {
+    1: "yanvar",
+    2: "fevral",
+    3: "mart",
+    4: "aprel",
+    5: "may",
+    6: "iyun",
+    7: "iyul",
+    8: "avgust",
+    9: "sentyabr",
+    10: "oktyabr",
+    11: "noyabr",
+    12: "dekabr",
+}
+
+class YearlyUserStatAPIView(APIView):
+    @extend_schema(
+        parameters=[
+            OpenApiParameter(
+                name="year",
+                type=OpenApiTypes.INT,
+                location=OpenApiParameter.QUERY,
+                required=True,
+                description="Statistika olinadigan yil"
+            )
+        ],
+        responses=YearlyUserStatSerializer
+    )
+    def get(self, request, *args, **kwargs):
+        current_year = datetime.now().year
+        year = int(request.query_params.get("year", current_year))
+
+        q = (
+            User.objects
+            .filter(date_joined__year=year)
+            .annotate(month=ExtractMonth("date_joined"))
+            .values("month")
+            .annotate(count=Count("id"))
+            .order_by("month")
+        )
+        months = {UZ_MONTHS[i]: 0 for i in range(1, 13)}
+        for row in q:
+            month_num = row["month"]
+            months[UZ_MONTHS[month_num]] = row["count"]
+
+        payload = {"year": year, "months": months}
+        serializer = YearlyUserStatSerializer(payload)
+        return Response(serializer.data)

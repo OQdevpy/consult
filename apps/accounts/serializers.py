@@ -1,6 +1,7 @@
 from rest_framework_simplejwt.tokens import RefreshToken, TokenError
 from rest_framework.exceptions import AuthenticationFailed
 from rest_framework import serializers
+from collections import OrderedDict
 
 from django.utils.encoding import smart_str, force_str, DjangoUnicodeDecodeError
 from django.contrib.auth.tokens import PasswordResetTokenGenerator
@@ -199,3 +200,9 @@ class SubscribeSerializer(serializers.ModelSerializer):
     class Meta:
         model = Subscribe
         fields = ("email",)
+
+
+class YearlyUserStatSerializer(serializers.Serializer):
+    year = serializers.IntegerField()
+    months = serializers.DictField(child=serializers.IntegerField())
+

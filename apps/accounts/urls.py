@@ -14,6 +14,7 @@ from apps.accounts.views import (
     UserUpdateView,
     LoginAPIView,
     UserProfileView,
+    YearlyUserStatAPIView
 )
 from .api_endpoints import TokenGenerationView
 
@@ -41,4 +42,5 @@ urlpatterns = [
     path('subscribe/', SubscribeView.as_view(), name='subscribers'),
     path('social_auth/', include('apps.accounts.social_auth.urls')),
     path('profile/', UserProfileView.as_view(), name='profile'),
+    path('month-user-stat', YearlyUserStatAPIView.as_view(), name='user-stats'),
 ]
