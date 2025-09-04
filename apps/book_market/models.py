@@ -1,8 +1,15 @@
 from django.db import models
-from apps.common.models import BaseModel
-from django.db import models
-from apps.accounts.models import User
+from django.conf import settings
+
 from ckeditor.fields import RichTextField
+
+from apps.common.models import BaseModel
+from apps.accounts.models import User
+from apps.payment.models import Provider
+
+
+
+
 
 # Create your models here.
 
@@ -39,6 +46,8 @@ class OrderBook(BaseModel):
     total_amount = models.DecimalField(max_digits=12, decimal_places=2, default=0)
     status = models.CharField(max_length=20, choices=Status.choices, default=Status.PENDING)
     order_type = models.CharField(max_length=20, choices=OrderType.choices, default=OrderType.ElECTRON)
+    provider = models.CharField(verbose_name="Provider", max_length=255, choices=Provider.choices)
+
 
     class Meta:
         verbose_name = "Order"
@@ -46,6 +55,22 @@ class OrderBook(BaseModel):
 
     def __str__(self):
         return f"Order #{self.pk} by {self.user}"
+    
+    def get_payment_url(self):
+        payment_url = ""
+        return_url = settings.PROVIDERS["return_url"]
+
+        if self.provider == Provider.CLICK:
+            url = settings.PROVIDERS["click"]["url"]  # noqa
+            merchant_id = settings.PROVIDERS["click"]["merchant_id"]
+            service_id = settings.PROVIDERS["click"]["merchant_service_id"]
+            params = (
+                f"?service_id={service_id}&merchant_id={merchant_id}&"                                  
+                f"amount={self.amount}&transaction_param={self.id}&return_url={return_url}"
+            )
+            payment_url = f'{settings.PROVIDERS["click"]["url"]}/{params}'
+
+        return payment_url
 
     def recalc_total(self):
         total = sum(item.subtotal for item in self.items.all())

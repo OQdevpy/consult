@@ -65,7 +65,8 @@ class Order(TimeStamped):
 
     def save(self, *args, **kwargs):
         if not self.pk:
-            self.amount = self.service.price if self.service_id else Decimal("0.00")
+            # self.amount = self.service.price if self.service_id else Decimal("0.00")
+            self.amount = Decimal("0.00")
         else:
             if self.is_paid:
                 pass
