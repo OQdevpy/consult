@@ -105,3 +105,84 @@ class OrderCreateSerializer(serializers.ModelSerializer):
             "created_at": instance.created_at,
         }
         return data
+
+
+class OrderReplaceItemsSerializer(serializers.ModelSerializer):
+    items = OrderItemInputSerializer(many=True, write_only=True)
+
+    class Meta:
+        model = OrderBook
+        fields = ["order_type", "items"]
+
+    def validate(self, attrs):
+        items = attrs.get("items", [])
+        if not items:
+            raise serializers.ValidationError("No items available.")
+
+
+        seen = set()
+        for it in items:
+            bid = it["book_id"]
+            if bid in seen:
+                raise serializers.ValidationError("Duplicate book.")
+            seen.add(bid)
+
+        book_ids = [it["book_id"] for it in items]
+        found = set(Book.objects.filter(pk__in=book_ids).values_list("pk", flat=True))
+        missing = [bid for bid in book_ids if bid not in found]
+        if missing:
+            raise serializers.ValidationError({"items": f"Not found book_id(s): {missing}"})
+
+        return attrs
+
+    def to_representation(self, instance):
+        return {
+            "id": instance.pk,
+            "status": instance.status,
+            "order_type": instance.order_type,
+            "total_amount": str(instance.total_amount),
+            "items": OrderItemSerializer(instance.items.select_related("book"), many=True).data,
+            "created_at": instance.created_at,
+        }
+
+    @transaction.atomic
+    def update(self, instance: OrderBook, validated_data):
+        if instance.status in (OrderBook.Status.PAID, OrderBook.Status.CANCELLED):
+            raise serializers.ValidationError("This order cannot be modified in its current status.")
+
+        instance = OrderBook.objects.select_for_update().get(pk=instance.pk)
+
+        if "order_type" in validated_data:
+            instance.order_type = validated_data["order_type"]
+
+        items_data = validated_data["items"]
+
+        instance.items.all().delete()
+
+        book_ids = [it["book_id"] for it in items_data]
+        books = Book.objects.in_bulk(book_ids)
+        order_items = []
+
+        for it in items_data:
+            book = books[it["book_id"]]
+            qty = int(it["quantity"])
+
+            price = getattr(book, "price", None)
+            if price is None:
+                raise serializers.ValidationError({"items": f"book_id={book.pk} has no price"})
+
+            price = Decimal(price).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+
+            order_items.append(OrderItem(
+                order=instance,
+                book=book,
+                quantity=qty,
+                price_snapshot=price,
+            ))
+
+        OrderItem.objects.bulk_create(order_items)
+
+        instance.recalc_total()
+        instance.save(update_fields=["order_type", "total_amount"])
+
+        return instance

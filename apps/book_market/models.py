@@ -2,6 +2,7 @@ from django.db import models
 from apps.common.models import BaseModel
 from django.db import models
 from apps.accounts.models import User
+from ckeditor.fields import RichTextField
 
 # Create your models here.
 
@@ -11,7 +12,7 @@ class Book(BaseModel):
     file = models.FileField(upload_to='book_pdf/', blank=True, null=True, verbose_name="File")
     price = models.DecimalField(max_digits=10, decimal_places=2, verbose_name="Price")
     image_url = models.ImageField(upload_to='book_images/', blank=True, null=True, verbose_name="Image")
-    description = models.TextField(blank=True, verbose_name="Description")
+    description = RichTextField(blank=True, verbose_name="Description")
     year = models.PositiveSmallIntegerField(blank=True, null=True, verbose_name="Year")
 
     class Meta:
