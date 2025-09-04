@@ -7,16 +7,14 @@ from ckeditor.fields import RichTextField
 
 # Create your models here.
 class ServiceCategory(BaseModel):
-    name_uz = models.CharField(max_length=255, verbose_name="Category Name (Uzbek)")
-    name_ru = models.CharField(max_length=255, verbose_name="Category Name (Russian)")
-    name_cry = models.CharField(max_length=255, verbose_name="Category Name (Cyrillic)")
+    name = models.CharField(max_length=255, verbose_name="Category Name")
     
     class Meta:
         verbose_name = "Service Category"
         verbose_name_plural = "Service Categories"
 
     def __str__(self):
-        return self.name_uz
+        return self.name
 
 
 class Service(BaseModel):
