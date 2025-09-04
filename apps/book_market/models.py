@@ -6,6 +6,9 @@ from ckeditor.fields import RichTextField
 from apps.payment.models import Provider
 from decimal import Decimal, ROUND_HALF_UP
 from django.conf import settings
+from django.db.models.functions import Coalesce
+from django.db.models import F, Sum
+
 
 # Create your models here.
 
@@ -51,10 +54,12 @@ class OrderBook(BaseModel):
         return f"Order #{self.pk} by {self.user}"
 
     def recalc_total(self):
-        total = sum(item.subtotal for item in self.items.all())
+        agg = self.items.aggregate(
+            total=Coalesce(Sum(F('price_snapshot') * F('quantity')), Decimal('0.00'))
+        )
+        total = (agg['total'] or Decimal('0.00')).quantize(Decimal('0.01'), rounding=ROUND_HALF_UP)
         self.total_amount = total
         return total
-
     def build_payment_url(self, provider: str) -> str:
         amount = Decimal(self.total_amount).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
         return_url = settings.PROVIDERS["return_url"]
@@ -97,4 +102,4 @@ class OrderItem(BaseModel):
 
     @property
     def subtotal(self):
-        return self.price_snapshot * self.quantity
+        return (self.price_snapshot or Decimal('0.00')) * Decimal(self.quantity or 0)

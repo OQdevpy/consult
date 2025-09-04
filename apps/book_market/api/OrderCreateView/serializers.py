@@ -58,7 +58,7 @@ class OrderCreateSerializer(serializers.Serializer):
         user = request.user
 
         order_type = validated_data["_order_type"]
-        merged_items = validated_data["_merged_items"]  # {book_id: total_qty}
+        merged_items = validated_data["_merged_items"]
 
         books = Book.objects.in_bulk(merged_items.keys())
 
