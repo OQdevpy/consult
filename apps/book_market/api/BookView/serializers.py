@@ -7,7 +7,7 @@ class BookListSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Book
-        fields = ['id', 'name', 'year', 'file_url', 'image_url']
+        fields = ['id', 'name', 'year', 'price', 'file_url', 'image_url']
 
     def get_file_url(self, obj):
         if not obj.file:
