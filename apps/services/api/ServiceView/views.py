@@ -23,7 +23,7 @@ class ServiceListCreateAPIView(ListCreateAPIView):
     permission_classes = [IsAuthenticatedOrReadOnly]
     queryset = Service.objects.all()
     filter_backends = (SearchFilter, OrderingFilter, DjangoFilterBackend)
-    filterset_fields = ["category", "is_active", "is_popular", "duration"]
+    filterset_fields = ["is_free", "is_active", "is_popular", "duration"]
     search_fields = ["name", "description"]
     ordering_fields = ["price", "created_at", "name"]
     ordering = ["-created_at"]
