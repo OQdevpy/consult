@@ -1,4 +1,7 @@
-from .views import GoodsignPasswordAuthView, GoodsignCompanyLoginView, QuestionAnswerAPIView, BranchListAPIView
+from .views import (
+    GoodsignPasswordAuthView, GoodsignCompanyLoginView,
+    QuestionAnswerAPIView, BranchListAPIView, SiteStatAPIView
+)
 
 from django.urls import path
 
@@ -9,4 +12,5 @@ urlpatterns = [
     path('didox/company-login/', GoodsignCompanyLoginView.as_view(), name='goodsign-company-login'),
     path('question-answer/', QuestionAnswerAPIView.as_view(), name='question-answer'),
     path('branches/', BranchListAPIView.as_view(), name='branch-list'),
+    path('site-stat/', SiteStatAPIView.as_view(), name='site-stat'),
 ]
