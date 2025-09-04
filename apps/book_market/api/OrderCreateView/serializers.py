@@ -106,21 +106,6 @@ class OrderCreateSerializer(serializers.ModelSerializer):
         }
         return data
 
-# serializers.py
-from decimal import Decimal, ROUND_HALF_UP
-from django.db import transaction
-from rest_framework import serializers
-from .models import OrderBook, OrderItem, Book
-
-class OrderItemInputSerializer(serializers.Serializer):
-    book_id = serializers.IntegerField()
-    quantity = serializers.IntegerField(min_value=1)
-
-    def validate_book_id(self, value):
-        if not Book.objects.filter(pk=value).exists():
-            raise serializers.ValidationError("Book not found.")
-        return value
-
 
 class OrderReplaceItemsSerializer(serializers.ModelSerializer):
     items = OrderItemInputSerializer(many=True, write_only=True)

@@ -10,6 +10,11 @@ class OrderCreateView(generics.CreateAPIView):
     serializer_class = OrderCreateSerializer
     permission_classes = [IsAuthenticated]
 
+    def get_serializer(self, *args, **kwargs):
+        if isinstance(self.request.data, list):
+            kwargs['many'] = True
+        return super().get_serializer(*args, **kwargs)
+
 
 class OrderItemUpdateAPIView(generics.UpdateAPIView):
     queryset = OrderItem.objects.select_related("order", "book")
