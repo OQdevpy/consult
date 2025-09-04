@@ -35,6 +35,7 @@ class Service(BaseModel):
     description_cry = RichTextField(blank=True, verbose_name="Description (Cyrillic)")
     price = models.DecimalField(max_digits=10, decimal_places=2, verbose_name="Price")
     duration = models.CharField(max_length=100, verbose_name="Duration", choices=DURATION_CHOICES, default="now")
+    slug = models.SlugField(max_length=255, unique=True, verbose_name="Slug")
     is_active = models.BooleanField(default=True, verbose_name="Is Active")
     is_popular = models.BooleanField(default=False, verbose_name="Is Popular")
 
