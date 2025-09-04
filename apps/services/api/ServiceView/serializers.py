@@ -9,8 +9,7 @@ class ServiceCategorySerializer(serializers.ModelSerializer):
     class Meta:
         model = ServiceCategory
         fields = [
-            "id",
-            "name_uz", "name_ru", "name_cry",
+            "id", "name"
         ]
 
 

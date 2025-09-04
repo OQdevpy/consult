@@ -19,10 +19,10 @@ class PackageFeatureInline(admin.TabularInline):
 
 @admin.register(ServiceCategory)
 class ServiceCategoryAdmin(admin.ModelAdmin):
-    list_display = ('id','name_uz', 'is_active')
-    search_fields = ('name_uz',)
+    list_display = ('id','name', 'is_active')
+    search_fields = ('name',)
     list_filter = ('is_active',)
-    ordering = ('name_uz',)
+    ordering = ('name',)
 
 @admin.register(Service)
 class ServiceAdmin(admin.ModelAdmin):
