@@ -35,7 +35,8 @@ class ServiceSerializer(serializers.ModelSerializer):
             "items",
             "name_uz", "name_ru", "name_cry",
             "description_uz", "description_ru", "description_cry",
-            "is_free", "duration", "slug", "is_active", "is_popular"
+            "duration", "slug", "icon",
+            "is_free", "is_active", "is_popular"
         ]
 
 

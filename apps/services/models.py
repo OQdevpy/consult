@@ -35,6 +35,7 @@ class Service(BaseModel):
     description_ru = RichTextField(blank=True, verbose_name="Description (Russian)")
     description_cry = RichTextField(blank=True, verbose_name="Description (Cyrillic)")
     is_free = models.BooleanField(default=False, verbose_name="Free")
+    icon = models.CharField(max_length=255, blank=True, null=True, verbose_name="Icon")
     duration = models.CharField(max_length=100, verbose_name="Duration", choices=DURATION_CHOICES, default="now")
     slug = models.URLField(max_length=255, verbose_name="Link (Slug)")
     is_active = models.BooleanField(default=True, verbose_name="Is Active")
