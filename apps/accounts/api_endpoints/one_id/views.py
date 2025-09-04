@@ -142,13 +142,13 @@ class OneIdLoginView(generics.GenericAPIView):
     def get(self, request, *args, **kwargs):
         code = request.GET.get("code", None)
         if code:
-            # access_token = self.get_access_token(code)
-            # if access_token:
-                return redirect(f"{settings.MAIN_URL}/api/accounts/login/oneid/access_token/{"access_token"}")
+            access_token = self.get_access_token(code)
+            if access_token:
+                return redirect(f"{settings.MAIN_URL}/api/accounts/login/oneid/access_token/{access_token}")
 
-            # else:
-            #     message = "Could not fetch access token"
-            #     status_code = status.HTTP_406_NOT_ACCEPTABLE
+            else:
+                message = "Could not fetch access token"
+                status_code = status.HTTP_406_NOT_ACCEPTABLE
         else:
             message = "Code is not provided"
             status_code = status.HTTP_400_BAD_REQUEST
@@ -192,7 +192,7 @@ class OneIdAccessTokenView(APIView):
                     "access_token": access_token,
                 },
             )
-            
+
             if req.ok:
                 res = req.json()
                 return redirect(
