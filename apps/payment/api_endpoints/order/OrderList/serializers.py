@@ -6,6 +6,7 @@ from apps.book_market.models import OrderBook
 
 class OrderListSerializer(serializers.ModelSerializer):
     payment_url = serializers.SerializerMethodField()
+    service = serializers.CharField(source='service.name_uz')
 
     class Meta:
         model = Order
