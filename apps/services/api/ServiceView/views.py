@@ -25,12 +25,11 @@ class ServiceListCreateAPIView(ListCreateAPIView):
     filter_backends = (SearchFilter, OrderingFilter, DjangoFilterBackend)
     filterset_fields = ["is_free", "is_active", "is_popular", "duration"]
     search_fields = ["name", "description"]
-    ordering_fields = ["price", "created_at", "name"]
-    ordering = ["-created_at"]
+    ordering_fields = ["price", "orders", "name"]
+    ordering = ["orders"]
 
     def get_queryset(self):
         qs = super().get_queryset()
-
         if not (self.request.user and self.request.user.is_staff):
             qs = qs.filter(is_active=True)
         return qs

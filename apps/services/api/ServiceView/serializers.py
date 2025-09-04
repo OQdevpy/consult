@@ -31,7 +31,7 @@ class ServiceSerializer(serializers.ModelSerializer):
         model = Service
         fields = [
             "id",
-            # "category",
+            "orders",
             "items",
             "name_uz", "name_ru", "name_cry",
             "description_uz", "description_ru", "description_cry",

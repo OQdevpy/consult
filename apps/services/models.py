@@ -27,6 +27,7 @@ class Service(BaseModel):
         ("to_week", "1 hafta ichida"),
     )
     # category = models.ForeignKey(ServiceCategory, on_delete=models.CASCADE, related_name='services', verbose_name="Category")
+    orders = models.IntegerField(default=0, verbose_name="Order")
     name_uz = models.CharField(max_length=255, verbose_name="Service Name (Uzbek)")
     name_ru = models.CharField(max_length=255, verbose_name="Service Name (Russian)")
     name_cry = models.CharField(max_length=255, verbose_name="Service Name (Cyrillic)")
