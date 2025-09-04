@@ -3,6 +3,9 @@ from apps.common.models import BaseModel
 from django.db import models
 from apps.accounts.models import User
 from ckeditor.fields import RichTextField
+from apps.payment.models import Provider
+from decimal import Decimal, ROUND_HALF_UP
+from django.conf import settings
 
 # Create your models here.
 
@@ -51,6 +54,23 @@ class OrderBook(BaseModel):
         total = sum(item.subtotal for item in self.items.all())
         self.total_amount = total
         return total
+
+    def build_payment_url(self, provider: str) -> str:
+        amount = Decimal(self.total_amount).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+        return_url = settings.PROVIDERS["return_url"]
+
+        if provider == Provider.CLICK:
+            cfg = settings.PROVIDERS["click"]
+            params = (
+                f"?service_id={cfg['merchant_service_id']}"
+                f"&merchant_id={cfg['merchant_id']}"
+                f"&amount={amount}"
+                f"&transaction_param={self.id}"
+                f"&return_url={return_url}"
+            )
+            return f"{cfg['url']}/{params}"
+
+        raise ValueError("Unsupported provider")
 
 
 class OrderItem(BaseModel):
