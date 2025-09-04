@@ -16,4 +16,5 @@ urlpatterns = [
     # click
     path("ClickPrepare", click.ClickPrepareAPIView.as_view(), name="click-prepare"),
     path("ClickComplete", click.ClickCompleteAPIView.as_view(), name="click-complete"),
+    path("OrderList/", order.OrderListAPIView.as_view(), name="order-list"),
 ]
