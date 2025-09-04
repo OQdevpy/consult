@@ -35,7 +35,7 @@ class ServiceSerializer(serializers.ModelSerializer):
             "items",
             "name_uz", "name_ru", "name_cry",
             "description_uz", "description_ru", "description_cry",
-            "price", "duration", "is_active", "is_popular"
+            "price", "duration", "slug", "is_active", "is_popular"
         ]
 
     def validate_price(self, value):
