@@ -1,3 +1,4 @@
+from datetime import datetime
 from django.db.models import Count
 from django.db.models.functions import ExtractMonth
 import random
@@ -347,7 +348,8 @@ class YearlyUserStatAPIView(APIView):
         responses=YearlyUserStatSerializer
     )
     def get(self, request, *args, **kwargs):
-        year = int(request.query_params.get("year"))
+        current_year = datetime.now().year
+        year = int(request.query_params.get("year", current_year))
 
         q = (
             User.objects
