@@ -1,125 +1,82 @@
 from decimal import Decimal, ROUND_HALF_UP
-from apps.book_market.models import OrderBook, OrderItem, Book
 from django.db import transaction
 from rest_framework import serializers
+from apps.book_market.models import OrderBook, OrderItem, Book
 
 
 class OrderItemInputSerializer(serializers.Serializer):
     book_id = serializers.IntegerField()
     quantity = serializers.IntegerField(min_value=1)
 
-    def validate_book_id(self, value):
-        if not Book.objects.filter(pk=value).exists():
-            raise serializers.ValidationError("Book not found.")
-        return value
-
 
 class SingleOrderInputSerializer(serializers.Serializer):
     order_type = serializers.ChoiceField(choices=OrderBook.OrderType.choices, required=False)
     items = OrderItemInputSerializer(many=True)
 
-    def validate(self, attrs):
-        items = attrs.get('items', [])
-        if not items:
-            raise serializers.ValidationError("No items available.")
 
-        seen = set()
-        for it in items:
-            bid = it['book_id']
-            if bid in seen:
-                raise serializers.ValidationError("Duplicate book.")
-            seen.add(bid)
-
-        book_ids = [it["book_id"] for it in items]
-        found = set(Book.objects.filter(pk__in=book_ids).values_list('pk', flat=True))
-        missing = [bid for bid in book_ids if bid not in found]
-        if missing:
-            raise serializers.ValidationError({"items": f"Not found book_id(s): {missing}"})
-
-        return attrs
-
-
-class OrderItemSerializer(serializers.ModelSerializer):
-    book_name = serializers.CharField(source="book.name", read_only=True)
-    subtotal = serializers.SerializerMethodField()
-
-    class Meta:
-        model = OrderItem
-        fields = ["id", "book", "book_name", "quantity", "price_snapshot", "subtotal"]
-
-    def get_subtotal(self, obj):
-        return obj.subtotal
-
-
-class OrdersBulkCreateSerializer(serializers.Serializer):
+class OrderCreateSerializer(serializers.Serializer):
     orders = SingleOrderInputSerializer(many=True, write_only=True)
-    results = serializers.ListField(read_only=True)
 
     def to_representation(self, instance):
-        data = []
-        for order in instance:
-            items_qs = order.items.select_related('book')
-            data.append({
-                "id": order.pk,
-                "status": order.status,
-                "order_type": order.order_type,
-                "total_amount": str(order.total_amount),
-                "items": OrderItemSerializer(items_qs, many=True).data,
-                "created_at": order.created_at,
-            })
-        return {"results": data}
+        return {"id": instance.pk, "total_price": str(instance.total_amount)}
+
+    def _merge_items(self, orders_payload):
+        merged = {}
+        for o in orders_payload:
+            for it in o["items"]:
+                bid = int(it["book_id"])
+                qty = int(it["quantity"])
+                merged[bid] = merged.get(bid, 0) + qty
+        return merged
+
+    def validate(self, attrs):
+        orders = attrs.get("orders") or []
+        if not orders:
+            raise serializers.ValidationError({"orders": "Orders list is empty."})
+
+        first_order_type = orders[0].get("order_type", OrderBook.OrderType.ElECTRON)
+        attrs["_order_type"] = first_order_type
+
+        all_book_ids = {int(it["book_id"]) for o in orders for it in o["items"]}
+        found = set(Book.objects.filter(pk__in=all_book_ids).values_list("pk", flat=True))
+        missing = [bid for bid in all_book_ids if bid not in found]
+        if missing:
+            raise serializers.ValidationError({"orders": f"Not found book_id(s): {missing}"})
+
+        for o in orders:
+            for it in o["items"]:
+                if int(it["quantity"]) < 1:
+                    raise serializers.ValidationError({"orders": "Quantity must be at least 1."})
+
+        attrs["_merged_items"] = self._merge_items(orders)
+        return attrs
 
     @transaction.atomic
     def create(self, validated_data):
-        request = self.context.get('request')
+        request = self.context.get("request")
         user = request.user
 
-        orders_payload = validated_data["orders"]
+        order_type = validated_data["_order_type"]
+        merged_items = validated_data["_merged_items"]  # {book_id: total_qty}
 
-        all_book_ids = set()
-        for o in orders_payload:
-            for it in o["items"]:
-                all_book_ids.add(it["book_id"])
-        books = Book.objects.in_bulk(all_book_ids)  # {id: Book}
+        books = Book.objects.in_bulk(merged_items.keys())
 
-        created_orders = []
+        order = OrderBook.objects.create(
+            user=user,
+            order_type=order_type,
+            status=OrderBook.Status.PENDING,
+            total_amount=Decimal("0.00"),
+        )
 
-        for o in orders_payload:
-            order_type = o.get("order_type", OrderBook.OrderType.ElECTRON)
-            items_data = o["items"]
+        batch = []
+        for bid, qty in merged_items.items():
+            book = books[bid]
+            if book.price is None:
+                raise serializers.ValidationError({"orders": f"book_id={book.pk} has no price"})
+            price = Decimal(book.price).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+            batch.append(OrderItem(order=order, book=book, quantity=qty, price_snapshot=price))
 
-            order = OrderBook.objects.create(
-                user=user,
-                order_type=order_type,
-                status=OrderBook.Status.PENDING,
-                total_amount=Decimal("0.00"),
-            )
-
-            order_items = []
-            for it in items_data:
-                book = books.get(it["book_id"])
-                if not book:
-                    raise serializers.ValidationError({"items": f"book_id={it['book_id']} not found"})
-
-                price = getattr(book, "price", None)
-                if price is None:
-                    raise serializers.ValidationError({"items": f"book_id={book.pk} price yo‘q"})
-
-                price = Decimal(price).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
-                qty = int(it["quantity"])
-
-                order_items.append(OrderItem(
-                    order=order,
-                    book=book,
-                    quantity=qty,
-                    price_snapshot=price,
-                ))
-
-            OrderItem.objects.bulk_create(order_items)
-
-            order.recalc_total()
-            order.save(update_fields=["total_amount"])
-
-            created_orders.append(order)
-
-        return created_orders
+        OrderItem.objects.bulk_create(batch)
+        order.recalc_total()
+        order.save(update_fields=["total_amount"])
+        return order

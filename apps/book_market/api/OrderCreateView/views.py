@@ -1,13 +1,13 @@
 from rest_framework import generics
 
 from apps.book_market.models import OrderBook, OrderItem
-from .serializers import OrdersBulkCreateSerializer
+from .serializers import OrderCreateSerializer
 from rest_framework.permissions import IsAuthenticated
 
 
-class OrderCreateView(generics.CreateAPIView):
+class OrderCreateAPIView(generics.CreateAPIView):
     queryset = OrderBook.objects.all()
-    serializer_class = OrdersBulkCreateSerializer
+    serializer_class = OrderCreateSerializer
     permission_classes = [IsAuthenticated]
 
 
