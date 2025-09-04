@@ -6,7 +6,7 @@ from apps.book_market.api.OrderView.views import (
     OrderDetailView
 )
 from apps.book_market.api.OrderCreateView.views import (
-    OrderCreateView, OrderItemUpdateAPIView
+    OrderCreateView
 )
 
 app_name = "book_market"
@@ -18,6 +18,6 @@ urlpatterns = [
     path('order/<int:id>/', OrderDetailView.as_view(), name='order-detail'),
     path('order/create/', OrderCreateView.as_view(), name='order-create'),
     path('years/', BookYearsAPIView.as_view(), name='book-years'),
-    path("orders/<int:pk>/", OrderItemUpdateAPIView.as_view(), name="order-update"),
+    # path("orders/<int:pk>/", OrderItemUpdateAPIView.as_view(), name="order-update"),
 
 ]
