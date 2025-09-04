@@ -26,9 +26,9 @@ class ServiceCategoryAdmin(admin.ModelAdmin):
 
 @admin.register(Service)
 class ServiceAdmin(admin.ModelAdmin):
-    list_display = ('name_uz', 'category', 'price', 'duration', 'is_active', 'is_popular')
+    list_display = ('name_uz', 'is_free', 'duration', 'is_active', 'is_popular')
     search_fields = ('name_uz', 'description_uz')
-    list_filter = ('category', 'is_active', 'is_popular', 'duration')
+    list_filter = ('is_active', 'is_popular', 'duration')
     inlines = [ServiceItemInline]
     ordering = ('name_uz',)
 

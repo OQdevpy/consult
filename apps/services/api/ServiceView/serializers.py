@@ -24,25 +24,19 @@ class ServiceItemSerializer(serializers.ModelSerializer):
         ]
 
 class ServiceSerializer(serializers.ModelSerializer):
-    category = ServiceCategorySerializer()
+    # category = ServiceCategorySerializer()
     items = ServiceItemSerializer(many=True)
 
     class Meta:
         model = Service
         fields = [
             "id",
-            "category",
+            # "category",
             "items",
             "name_uz", "name_ru", "name_cry",
             "description_uz", "description_ru", "description_cry",
-            "price", "duration", "slug", "is_active", "is_popular"
+            "is_free", "duration", "slug", "is_active", "is_popular"
         ]
-
-    def validate_price(self, value):
-        if value < 0:
-            raise serializers.ValidationError("Narx manfiy bo‘lishi mumkin emas.")
-        return value
-
 
 
 
