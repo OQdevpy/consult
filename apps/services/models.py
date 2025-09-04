@@ -26,14 +26,14 @@ class Service(BaseModel):
         ("to_1_2_day", "1-2 kun ichida"),
         ("to_week", "1 hafta ichida"),
     )
-    category = models.ForeignKey(ServiceCategory, on_delete=models.CASCADE, related_name='services', verbose_name="Category")
+    # category = models.ForeignKey(ServiceCategory, on_delete=models.CASCADE, related_name='services', verbose_name="Category")
     name_uz = models.CharField(max_length=255, verbose_name="Service Name (Uzbek)")
     name_ru = models.CharField(max_length=255, verbose_name="Service Name (Russian)")
     name_cry = models.CharField(max_length=255, verbose_name="Service Name (Cyrillic)")
     description_uz = RichTextField(blank=True, verbose_name="Description (Uzbek)")
     description_ru = RichTextField(blank=True, verbose_name="Description (Russian)")
     description_cry = RichTextField(blank=True, verbose_name="Description (Cyrillic)")
-    price = models.DecimalField(max_digits=10, decimal_places=2, verbose_name="Price")
+    is_free = models.BooleanField(default=False, verbose_name="Free")
     duration = models.CharField(max_length=100, verbose_name="Duration", choices=DURATION_CHOICES, default="now")
     slug = models.SlugField(max_length=255, verbose_name="Slug")
     is_active = models.BooleanField(default=True, verbose_name="Is Active")
