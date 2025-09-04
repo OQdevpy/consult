@@ -38,7 +38,7 @@ class ContractCreateSerializer(serializers.Serializer):
             
         return value
 
-    def _prepare_didox_payload(self, org, service_package, seller):
+    def _prepare_didox_payload(self, org, service_package):
         """Prepare payload for DIDOX API with mock data"""
         
         current_date = timezone.now().strftime('%Y-%m-%d')
@@ -55,17 +55,17 @@ class ContractCreateSerializer(serializers.Serializer):
                 "ContractNo": contract_no,
                 "ContractDate": current_date
             },
-            "SellerTin": seller.tin,  # Mock seller TIN
+            "SellerTin": org.branch.inn,
             "Seller": {
-                "Name": seller.name,  # Mock seller name
+                "Name": org.branch.name,
                 "BranchCode": "",
                 "BranchName": "",
-                "Address": seller.address
+                "Address": org.branch.address
             },
-            "BuyerTin": org.branch.inn,
+            "BuyerTin": org.tin,
             "Buyer": {
-                "Name": org.branch.name,
-                "Address": org.branch.address,
+                "Name": org.name,
+                "Address": org.address,
                 "BranchCode": "",
                 "BranchName": ""
             }
@@ -94,7 +94,7 @@ class ContractCreateSerializer(serializers.Serializer):
 
         # Prepare DIDOX payload
         didox_payload = self._prepare_didox_payload(org, service_package)
-        
+
         # Create DIDOX client and send document
         client = create_didox_client(timeout=60)  # Increased timeout for file uploads
         

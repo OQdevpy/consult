@@ -392,3 +392,10 @@ DIDOX_PARTNER_TOKEN = config('DIDOX_PARTNER_TOKEN', default='')
 
 TELEGRAM_BOT_TOKEN = config('TELEGRAM_BOT_TOKEN', default='')
 TELEGRAM_BOT_USERNAME = config('TELEGRAM_BOT_USERNAME', default='')
+
+MAIN_URL = config('MAIN_URL', default='https://my.stat.uz')
+SITE_URL = config('SITE_URL', default='https://my.stat.uz')
+ONE_ID_CLIENT_ID = config('ONE_ID_CLIENT_ID', default='')
+ONE_ID_CLIENT_SECRET = config('ONE_ID_CLIENT_SECRET', default='')
+
+TESTING = config('TESTING', default=False, cast=bool)

@@ -16,6 +16,7 @@ from apps.accounts.views import (
     UserProfileView,
     YearlyUserStatAPIView
 )
+from apps.accounts.api_endpoints.one_id.views import OneIdAccessTokenView, OneIdLoginView, OneIdView
 from .api_endpoints import TokenGenerationView
 
 app_name = "user"
@@ -43,4 +44,7 @@ urlpatterns = [
     path('social_auth/', include('apps.accounts.social_auth.urls')),
     path('profile/', UserProfileView.as_view(), name='profile'),
     path('month-user-stat', YearlyUserStatAPIView.as_view(), name='user-stats'),
+    path("oneid/", OneIdView.as_view(), name="oneid"),
+    path("login/oneid/", OneIdLoginView.as_view(), name="oneid-login"),
+    path("login/oneid/access_token/<str:access_token>/", OneIdAccessTokenView.as_view(), name="oneid-access_token"),
 ]
