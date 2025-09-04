@@ -26,7 +26,7 @@ class Service(BaseModel):
         ("to_1_2_day", "1-2 kun ichida"),
         ("to_week", "1 hafta ichida"),
     )
-    # category = models.ForeignKey(ServiceCategory, on_delete=models.CASCADE, related_name='services', verbose_name="Category")
+    category = models.ForeignKey(ServiceCategory, on_delete=models.CASCADE, related_name='services', verbose_name="Category", null=True, blank=True)
     orders = models.IntegerField(default=0, verbose_name="Order")
     name_uz = models.CharField(max_length=255, verbose_name="Service Name (Uzbek)")
     name_ru = models.CharField(max_length=255, verbose_name="Service Name (Russian)")
@@ -37,7 +37,7 @@ class Service(BaseModel):
     is_free = models.BooleanField(default=False, verbose_name="Free")
     icon = models.CharField(max_length=255, blank=True, null=True, verbose_name="Icon")
     duration = models.CharField(max_length=100, verbose_name="Duration", choices=DURATION_CHOICES, default="now")
-    slug = models.URLField(max_length=255, verbose_name="Link (Slug)")
+    slug = models.URLField(max_length=255, verbose_name="Link (Slug)", null=True, blank=True)
     is_active = models.BooleanField(default=True, verbose_name="Is Active")
     is_popular = models.BooleanField(default=False, verbose_name="Is Popular")
 
