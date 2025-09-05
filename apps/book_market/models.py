@@ -7,14 +7,11 @@ from decimal import Decimal, ROUND_HALF_UP
 from django.conf import settings
 from django.db.models.functions import Coalesce
 from django.db.models import F, Sum
-
+from django.utils.translation import gettext_lazy as _
 
 from apps.common.models import BaseModel
 from apps.accounts.models import User
 from apps.payment.models import Provider
-
-
-
 
 
 # Create your models here.
@@ -37,12 +34,6 @@ class Book(BaseModel):
 
 
 class OrderBook(BaseModel):
-    class Status(models.TextChoices):
-        DRAFT = "draft", ("Draft")
-        PENDING = "pending", "Pending"
-        PAID = "paid", "Paid"
-        CANCELLED = "cancelled", "Cancelled"
-
     class OrderType(models.TextChoices):
         ElECTRON = "electron", "Electron"
         PRINT = "print", "Print"
@@ -50,9 +41,11 @@ class OrderBook(BaseModel):
 
     user = models.ForeignKey(User, on_delete=models.CASCADE, verbose_name="User")
     total_amount = models.DecimalField(max_digits=12, decimal_places=2, default=0)
-    status = models.CharField(max_length=20, choices=Status.choices, default=Status.PENDING)
     order_type = models.CharField(max_length=20, choices=OrderType.choices, default=OrderType.ElECTRON)
+    is_paid = models.BooleanField(verbose_name=_("Is paid"), default=False)
+    is_canceled = models.BooleanField(verbose_name=_("Is canceled"), default=False)
     provider = models.CharField(verbose_name="Provider", max_length=255, choices=Provider.choices)
+
 
 
     class Meta:
@@ -85,22 +78,25 @@ class OrderBook(BaseModel):
         total = (agg['total'] or Decimal('0.00')).quantize(Decimal('0.01'), rounding=ROUND_HALF_UP)
         self.total_amount = total
         return total
-    def build_payment_url(self, provider: str) -> str:
+
+    def get_payment_url(self, provider: str) -> str:
+        payment_url = ""
         amount = Decimal(self.total_amount).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
         return_url = settings.PROVIDERS["return_url"]
 
         if provider == Provider.CLICK:
-            cfg = settings.PROVIDERS["click"]
-            params = (
-                f"?service_id={cfg['merchant_service_id']}"
-                f"&merchant_id={cfg['merchant_id']}"
-                f"&amount={amount}"
-                f"&transaction_param={self.id}"
-                f"&return_url={return_url}"
-            )
-            return f"{cfg['url']}/{params}"
+            url = settings.PROVIDERS["click"]["url"]
+            merchant_id = settings.PROVIDERS["click"]["merchant_id"]
+            service_id = settings.PROVIDERS["click"]["merchant_service_id"]
+            merchant_trans_id = f"book:{self.id}"
 
-        raise ValueError("Unsupported provider")
+            params = (
+                f"?service_id={service_id}&merchant_id={merchant_id}&"
+                f"amount={amount}&transaction_param={merchant_trans_id}&return_url={return_url}"
+            )
+            payment_url = f'{url}/{params}'
+
+        return payment_url
 
 
 class OrderItem(BaseModel):

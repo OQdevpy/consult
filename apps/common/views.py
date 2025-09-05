@@ -1,14 +1,15 @@
 import requests
-from rest_framework.views import APIView
 from rest_framework.generics import ListAPIView
-from rest_framework.response import Response
 from rest_framework import status
-
+from rest_framework.response import Response
+from rest_framework.views import APIView
+from apps.accounts.models import User
 from apps.common.models import Branch, QuestionAnswer
 from apps.common.serializers import BranchSerializer, QuestionAnswerSerializer
+from apps.services.models import Service, ServiceRequests
+from django.utils.timezone import now
 
 
-# Parol orqali token olish
 class GoodsignPasswordAuthView(APIView):
 	
 	def post(self, request):
@@ -116,8 +117,25 @@ class QuestionAnswerAPIView(ListAPIView):
     serializer_class = QuestionAnswerSerializer
 
 
-
 class BranchListAPIView(ListAPIView):
 	queryset = Branch.objects.all()
 	serializer_class = BranchSerializer
-	pagination_class = None  
+	pagination_class = None
+
+
+class SiteStatAPIView(APIView):
+    def get(self, request):
+        today = now().date()
+        year_start = today.replace(month=1, day=1)
+
+        users_count = User.objects.count()
+        service_count = Service.objects.count()
+        todays_services = ServiceRequests.objects.filter(created_at__date=today).count()
+        current_year_services = ServiceRequests.objects.filter(created_at__gte=year_start).count()
+
+        return Response({
+            "users_count": users_count,
+            "service_count": service_count,
+            "todays_services": todays_services,
+            "current_year_services": current_year_services,
+        })

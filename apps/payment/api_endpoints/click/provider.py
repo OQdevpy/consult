@@ -1,5 +1,9 @@
 from django.utils.translation import gettext_lazy as _
+from django.utils import timezone
+from django.contrib.contenttypes.models import ContentType
 
+from apps.book_market.models import OrderBook
+from apps.payment.api_endpoints.click.helpers import parse_merchant_trans_id
 from apps.payment.models import Order, Provider, Transaction, TransactionStatus
 
 
@@ -17,121 +21,110 @@ class ClickProvider:
         self.sign_time = self.data.get("sign_time", None)
         self.sign_string = self.data.get("sign_string", None)
         self.merchant_prepare_id = self.data.get("merchant_prepare_id", None) if self.action == 1 else ""
-        self.order = self.get_order()
+        self.payable = self._get_payable()
         self.success_response = {"error": "0", "error_note": "Success"}
         self.transaction_found = False
         self.transaction = None
 
+        self.kind, self.pk = parse_merchant_trans_id(self.order_id)
+
     def prepare(self):
         if self.action != 0:
             return {"error": "-3", "error_note": _("Action not found")}
-
-        if not self.order:
+        if not self.payable:
             return {"error": "-5", "error_note": _("Order does not exist")}
 
-        check_order, error_response = self.check_order()
-        if not check_order:
-            return error_response
+        ok, err = self._check_payable_status()
+        if not ok: return err
 
-        # check transaction exist and create if not exist
-        can_prepare_transaction, error_response = self.can_prepare_transaction()
-        if not can_prepare_transaction:
-            return error_response
+        ok, err = self._can_prepare_transaction()
+        if not ok: return err
 
-        # check amount when can_prepare_transaction is True
-        is_valid_amount, error_response = self.is_valid_amount()
-        if not is_valid_amount:
-            return error_response
+        ok, err = self._is_valid_amount()
+        if not ok: return err
 
         return self.success_response
 
     def complete(self):
         if self.action != 1:
             return {"error": "-3", "error_note": _("Action not found")}
-
-        if not self.order:
+        if not self.payable:
             return {"error": "-5", "error_note": _("Order does not exist")}
 
-        check_order, error_response = self.check_order()
-        if not check_order:
-            return error_response
+        ok, err = self._check_payable_status()
+        if not ok: return err
 
-        can_complete_transaction, error_response = self.can_complete_transaction()
-        if not can_complete_transaction:
-            return error_response
+        ok, err = self._can_complete_transaction()
+        if not ok: return err
 
-        # check amount when can_prepare_transaction is True
-        is_valid_amount, error_response = self.is_valid_amount()
-        if not is_valid_amount:
-            return error_response
+        ok, err = self._is_valid_amount()
+        if not ok: return err
 
+        self._mark_paid()
         return self.success_response
 
-    def can_complete_transaction(self):
+    def _can_prepare_transaction(self):
+        txn = self._get_or_create_transaction()
+        self.transaction = txn
+        self._has_txn = True
+        return self._check_transaction_status()
+
+    def _can_complete_transaction(self):
         try:
-            transaction = Transaction.objects.get(id=self.merchant_prepare_id)
-            # set transaction and transaction_found if transaction exist
-            self.transaction_found = True
-            self.transaction = transaction
-            if transaction.transaction_id != str(self.click_trans_id):
+            txn = Transaction.objects.get(id=self.merchant_prepare_id)
+            self.transaction = txn
+            self._has_txn = True
+            if txn.transaction_id != self.click_trans_id:
                 return False, {"error": "-8", "error_note": _("Transaction ID not match")}
         except Transaction.DoesNotExist:
             return False, {"error": "-7", "error_note": _("Transaction not found")}
+        return self._check_transaction_status()
 
-        is_valid_status, error_response = self.check_transaction_status()
-        if not is_valid_status:
-            return False, error_response
+    def _get_or_create_transaction(self):
+        ct = ContentType.objects.get_for_model(self.payable.__class__)
+        txn, _ = Transaction.objects.get_or_create(
+            content_type=ct,
+            object_id=self.payable.pk,
+            transaction_id=self.click_trans_id,
+            defaults={"amount": self.amount, "status": TransactionStatus.WAITING},
+        )
+        return txn
 
-        return True, self.success_response
-
-    def can_prepare_transaction(self):
-        transaction = self.get_transaction()
-        self.transaction_found = True
-        self.transaction = transaction
-
-        is_valid_status, error_response = self.check_transaction_status()
-        if not is_valid_status:
-            return False, error_response
-
-        return True, self.success_response
-
-    def check_transaction_status(self):
+    def _check_transaction_status(self):
         if self.transaction.status == TransactionStatus.PAID:
             return False, {"error": "-4", "error_note": _("Already paid")}
-        elif self.transaction.status in [TransactionStatus.CANCELED, TransactionStatus.FAILED]:
+        if self.transaction.status in (TransactionStatus.CANCELED, TransactionStatus.FAILED):
             return False, {"error": "-9", "error_note": _("Transaction cancelled or failed")}
         return True, self.success_response
 
-    def get_transaction(self):
-        transaction, created = Transaction.objects.get_or_create(
-            order_id=self.order_id,
-            transaction_id=self.click_trans_id,
-            order__provider=Provider.CLICK,
-            defaults={"amount": self.amount, "status": TransactionStatus.WAITING},
-        )
-        return transaction
+    def _is_valid_amount(self):
+        order_amount = getattr(self.payable, "total_amount", getattr(self.payable, "amount", None))
+        if self.amount != order_amount:
+            return False, {"error": "-2", "error_note": _("Incorrect parameter amount")}
+        return True, self.success_response
+
+    def _get_payable(self):
+        if self.kind == "book":
+            return OrderBook.objects.filter(id=self.pk).first()
+        return Order.objects.filter(id=self.pk).first()
+
+    def _check_payable_status(self):
+        if getattr(self.payable, "is_canceled", False):
+            return False, {"error": "-9", "error_note": _("Order cancelled")}
+        if getattr(self.payable, "is_paid", False):
+            return False, {"error": "-4", "error_note": _("Already paid")}
+        return True, self.success_response
+
+    def _mark_paid(self):
+        if not self.payable.is_paid:
+            self.payable.is_paid = True
+            self.payable.save(update_fields=["is_paid"])
+
+        if self.transaction and self.transaction.status != TransactionStatus.PAID:
+            self.transaction.status = TransactionStatus.PAID
+            self.transaction.paid_at = timezone.now()
+            self.transaction.save(update_fields=["status", "paid_at"])
 
     @property
     def has_transaction(self):
-        return self.transaction_found
-
-    def is_valid_amount(self):
-        print(self.order_id, self.click_trans_id, Provider.CLICK)
-        transaction = Transaction.objects.select_related("order").get(
-            order_id=self.order_id, transaction_id=self.click_trans_id, order__provider=Provider.CLICK
-        )
-        if self.amount != transaction.order.amount:
-            return False, {"error": "-2", "error_note": _("Incorrect parameter amount")}
-
-        return True, self.success_response
-
-    def get_order(self):
-        try:
-            return Order.objects.get(id=self.order_id)
-        except Order.DoesNotExist:
-            return None
-
-    def check_order(self):
-        if self.order.is_paid:
-            return False, {"error": "-4", "error_note": _("Already paid")}
-        return True, self.success_response
+        return self._has_txn

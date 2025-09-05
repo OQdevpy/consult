@@ -28,18 +28,15 @@ class OrderAdmin(admin.ModelAdmin):
 
 @admin.register(Transaction)
 class TransactionAdmin(admin.ModelAdmin):
-    list_display = ("id", "order", "transaction_id", "amount", "colored_status", "paid_at", "cancel_time")
-    list_display_links = ("id", "order")
+    list_display = ("id", "transaction_id", "amount", "colored_status", "paid_at", "cancel_time")
+    list_display_links = ("id",)
     list_filter = ("status",)
     search_fields = (
         "id",
-        "order__id",
         "transaction_id",
         "amount",
         "paid_at",
         "cancel_time",
-        "order__user__full_name",
-        "order__user__phone",
     )
 
     # readonly_fields = ("id", "order", "transaction_id", "amount", "status", "paid_at", "cancel_time")
