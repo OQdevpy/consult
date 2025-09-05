@@ -26,7 +26,7 @@ class OrderPaymentLinkAPIView(APIView):
         order.save(update_fields=["total_amount"])
 
         try:
-            payment_url = order.build_payment_url(provider)
+            payment_url = order.get_payment_url(provider)
         except ValueError as e:
             return Response({"detail": str(e)}, status=status.HTTP_400_BAD_REQUEST)
 

@@ -4,6 +4,8 @@ from django.db import models
 from django.utils.translation import gettext_lazy as _
 from apps.services.models import Service
 from apps.accounts.models import User
+from django.contrib.contenttypes.fields import GenericForeignKey
+from django.contrib.contenttypes.models import ContentType
 
 
 class Provider(models.TextChoices):
@@ -52,14 +54,16 @@ class Order(TimeStamped):
         return_url = settings.PROVIDERS["return_url"]
 
         if self.provider == Provider.CLICK:
-            url = settings.PROVIDERS["click"]["url"]  # noqa
+            url = settings.PROVIDERS["click"]["url"]
             merchant_id = settings.PROVIDERS["click"]["merchant_id"]
             service_id = settings.PROVIDERS["click"]["merchant_service_id"]
+            merchant_trans_id = f"service:{self.id}"
+
             params = (
                 f"?service_id={service_id}&merchant_id={merchant_id}&"                                  
-                f"amount={self.amount}&transaction_param={self.id}&return_url={return_url}"
+                f"amount={self.amount}&transaction_param={merchant_trans_id}&return_url={return_url}"
             )
-            payment_url = f'{settings.PROVIDERS["click"]["url"]}/{params}'
+            payment_url = f'{url}/{params}'
 
         return payment_url
 
@@ -73,16 +77,25 @@ class Order(TimeStamped):
 
 
 class Transaction(TimeStamped):
-    order = models.ForeignKey(verbose_name=_("Order"), to="Order", on_delete=models.CASCADE)
     transaction_id = models.CharField(verbose_name=_("Transaction id"), max_length=255)
     amount = models.DecimalField(verbose_name=_("Amount"), max_digits=10, decimal_places=2)
     status = models.CharField(max_length=63, verbose_name=_("Status"), choices=TransactionStatus.choices)
     paid_at = models.DateTimeField(verbose_name=_("Paid At"), null=True, blank=True)
     cancel_time = models.DateTimeField(verbose_name=_("Cancel Time"), null=True, blank=True)
 
+    content_type = models.ForeignKey(ContentType, on_delete=models.CASCADE, null=True, blank=True)
+    object_id = models.PositiveIntegerField(null=True, blank=True)
+    payable = GenericForeignKey("content_type", "object_id")
+
     class Meta:
         verbose_name = _("Transaction")
         verbose_name_plural = _("Transactions")
+        constraints = [
+            models.UniqueConstraint(
+                fields=["transaction_id", "content_type", "object_id"],
+                name="uniq_txn_per_payable_provider",
+            ),
+        ]
 
 
 class PaymentMerchantRequestLog(TimeStamped):
